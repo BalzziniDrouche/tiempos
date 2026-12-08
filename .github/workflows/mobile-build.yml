@@ -39,6 +39,19 @@ jobs:
           node scripts/check-release-version.mjs
       - name: Check embedded JavaScript syntax
         run: node scripts/check-web-syntax.mjs
+      - name: Check release tooling and version bump
+        shell: bash
+        run: |
+          node --check scripts/bump-version.mjs
+          python3 -m py_compile scripts/configure-android-signing.py
+          TEMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TEMP_DIR"' EXIT
+          cp package.json version.json index.html sw.js README.md scripts/bump-version.mjs scripts/check-release-version.mjs "$TEMP_DIR/"
+          (
+            cd "$TEMP_DIR"
+            node scripts/bump-version.mjs 99.0.0
+            RELEASE_VERSION=99.0.0 node scripts/check-release-version.mjs
+          )
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
