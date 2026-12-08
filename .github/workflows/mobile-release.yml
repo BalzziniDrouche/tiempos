@@ -1,0 +1,214 @@
+name: Mobile release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Exact app version already committed in package.json, version.json and index.html (X.Y.Z)"
+        required: true
+        type: string
+      build_ios:
+        description: "Build and upload the iOS app to TestFlight (requires Apple signing secrets)"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobile-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  android-release:
+    name: Signed Android APK and AAB
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Validate release version
+        run: node scripts/check-release-version.mjs
+      - name: Verify Android signing secrets
+        shell: bash
+        run: |
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing GitHub Actions secret: $name. Follow docs/MOBILE_RELEASE.md."
+              exit 1
+            fi
+          done
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Prepare web bundle
+        run: npm run build:web
+      - name: Create Android project
+        run: npx cap add android
+      - name: Sync Capacitor
+        run: npx cap sync android
+      - name: Decode Android signing key
+        shell: bash
+        run: |
+          KEYSTORE_PATH="$RUNNER_TEMP/tiempos-release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+      - name: Configure release signing
+        run: python3 scripts/configure-android-signing.py
+      - name: Build signed APK and AAB
+        run: |
+          cd android
+          ./gradlew --no-daemon clean assembleRelease bundleRelease
+      - name: Prepare release assets
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/Tiempos-Android.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab dist/Tiempos-Android.aab
+          cd dist
+          sha256sum Tiempos-Android.apk Tiempos-Android.aab > SHA256SUMS.txt
+      - name: Upload signed Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tiempos-Android-${{ inputs.version }}
+          path: |
+            dist/Tiempos-Android.apk
+            dist/Tiempos-Android.aab
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version }}
+          target_commitish: main
+          name: Tiempos v${{ inputs.version }}
+          generate_release_notes: true
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/Tiempos-Android.apk
+            dist/Tiempos-Android.aab
+            dist/SHA256SUMS.txt
+
+  ios-testflight:
+    name: Signed iOS build and TestFlight upload
+    if: ${{ inputs.build_ios }}
+    needs: android-release
+    runs-on: macos-latest
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      IOS_DISTRIBUTION_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_P12_BASE64 }}
+      IOS_DISTRIBUTION_CERTIFICATE_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_PASSWORD }}
+      IOS_APP_STORE_PROFILE_BASE64: ${{ secrets.IOS_APP_STORE_PROFILE_BASE64 }}
+      APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      APP_STORE_CONNECT_API_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Validate release version
+        run: node scripts/check-release-version.mjs
+      - name: Verify Apple signing secrets
+        shell: bash
+        run: |
+          for name in APPLE_TEAM_ID IOS_DISTRIBUTION_CERTIFICATE_P12_BASE64 IOS_DISTRIBUTION_CERTIFICATE_PASSWORD IOS_APP_STORE_PROFILE_BASE64 APP_STORE_CONNECT_API_KEY_ID APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_API_PRIVATE_KEY; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing GitHub Actions secret: $name. Follow docs/MOBILE_RELEASE.md."
+              exit 1
+            fi
+          done
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Prepare web bundle
+        run: npm run build:web
+      - name: Create iOS project
+        run: npx cap add ios
+      - name: Sync Capacitor
+        run: npx cap sync ios
+      - name: Import Apple Distribution certificate
+        uses: apple-actions/import-codesign-certs@v3
+        with:
+          p12-file-base64: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_P12_BASE64 }}
+          p12-password: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_PASSWORD }}
+      - name: Install App Store provisioning profile
+        id: profile
+        shell: bash
+        run: |
+          PROFILE_PATH="$RUNNER_TEMP/Tiempos-AppStore.mobileprovision"
+          printf '%s' "$IOS_APP_STORE_PROFILE_BASE64" | base64 --decode > "$PROFILE_PATH"
+          security cms -D -i "$PROFILE_PATH" > "$RUNNER_TEMP/profile.plist"
+          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print UUID' "$RUNNER_TEMP/profile.plist")
+          PROFILE_NAME=$(/usr/libexec/PlistBuddy -c 'Print Name' "$RUNNER_TEMP/profile.plist")
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+          echo "profile_name=$PROFILE_NAME" >> "$GITHUB_OUTPUT"
+      - name: Create App Store export options
+        shell: bash
+        run: |
+          PLIST="$RUNNER_TEMP/ExportOptions.plist"
+          /usr/libexec/PlistBuddy -c 'Add :method string app-store-connect' "$PLIST"
+          /usr/libexec/PlistBuddy -c 'Add :destination string export' "$PLIST"
+          /usr/libexec/PlistBuddy -c 'Add :signingStyle string manual' "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :teamID string $APPLE_TEAM_ID" "$PLIST"
+          /usr/libexec/PlistBuddy -c 'Add :provisioningProfiles dict' "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:com.balzzini.tiempos string ${{ steps.profile.outputs.profile_name }}" "$PLIST"
+          /usr/libexec/PlistBuddy -c 'Add :uploadSymbols bool true' "$PLIST"
+      - name: Archive signed iOS app
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Tiempos.xcarchive" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            PROVISIONING_PROFILE_SPECIFIER="${{ steps.profile.outputs.profile_name }}" \
+            PRODUCT_BUNDLE_IDENTIFIER=com.balzzini.tiempos \
+            MARKETING_VERSION="$RELEASE_VERSION" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            archive
+      - name: Export IPA
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Tiempos.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/ios-export"
+          IPA_PATH=$(find "$RUNNER_TEMP/ios-export" -maxdepth 1 -name '*.ipa' -print -quit)
+          test -n "$IPA_PATH"
+          cp "$IPA_PATH" "$RUNNER_TEMP/Tiempos-iOS.ipa"
+      - name: Upload IPA as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tiempos-iOS-${{ inputs.version }}
+          path: ${{ runner.temp }}/Tiempos-iOS.ipa
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload build to TestFlight
+        uses: apple-actions/upload-testflight-build@v1
+        with:
+          app-path: ${{ runner.temp }}/Tiempos-iOS.ipa
+          issuer-id: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          api-key-id: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          api-private-key: ${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY }}
