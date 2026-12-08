@@ -7763,6 +7763,7 @@ async function checkTiemposUpdate(force){
   }else{
    status='error';
   }
+  if(status==='up-to-date')downloadUrl='';
   TIEMPOS_UPDATE_STATE={status:status,latestVersion:remote.version,checkedAt:Date.now(),downloadUrl:downloadUrl,platform:platform};
   renderTiemposUpdateStatus();
   if(status==='available'||status==='production-switch'){
