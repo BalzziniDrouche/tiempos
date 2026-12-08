@@ -7626,7 +7626,8 @@ if (bad.length) loaded.error = 'Пропущены некорректные за
 }
 
 if (window.__DATA && window.__SW && /^https?:$/.test(location.protocol) && !('serviceWorker' in navigator)) {offlineWarning=true;}
-const TIEMPOS_APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'3.9.4';
+const TIEMPOS_APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'3.9.5';
+const TIEMPOS_IS_NATIVE=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
 const TIEMPOS_UPDATE_MANIFEST='https://raw.githubusercontent.com/BalzziniDrouche/tiempos/main/version.json';
 let TIEMPOS_UPDATE_LAST_CHECK=0,TIEMPOS_UPDATE_CHECKING=false,TIEMPOS_UPDATE_DIALOG=null,TIEMPOS_UPDATE_RELOADING=false;
 function compareTiemposVersions(a,b){
@@ -7637,7 +7638,7 @@ function compareTiemposVersions(a,b){
 function showTiemposUpdatePrompt(remote){
  if(TIEMPOS_UPDATE_DIALOG||!document.body)return;
  const en=ui.lang==='en';
- const nativeApp=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+ const nativeApp=TIEMPOS_IS_NATIVE;
  const nativePlatform=nativeApp&&typeof window.Capacitor.getPlatform==='function'?window.Capacitor.getPlatform():'web';
  const releaseUrl=typeof remote.releaseUrl==='string'&&remote.releaseUrl.indexOf('https://github.com/BalzziniDrouche/tiempos/releases/')===0?remote.releaseUrl:'https://github.com/BalzziniDrouche/tiempos/releases/latest';
  const androidApkUrl=typeof remote.androidApkUrl==='string'&&remote.androidApkUrl.indexOf('https://github.com/BalzziniDrouche/tiempos/releases/latest/download/')===0?remote.androidApkUrl:releaseUrl;
@@ -7698,7 +7699,7 @@ async function checkTiemposUpdate(){
  }catch(e){}finally{TIEMPOS_UPDATE_CHECKING=false;}
 }
 window.addEventListener('load',function(){
- if(window.__DATA&&window.__SW&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+ if(!TIEMPOS_IS_NATIVE&&window.__DATA&&window.__SW&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   const hadController=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').then(function(reg){
    window.__TIEMPOS_SW_REG=reg;
