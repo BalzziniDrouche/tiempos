@@ -6824,11 +6824,12 @@ if (A.S.tab === 'review' && A.S.sess.review) return 'review';
 return null;
 }
 function focusSoon() {
+const wait=transitionTarget?650:0;
 setTimeout(function () {
 if(!$('#sheet').hidden)return;
 const el = $('#ans:not(:disabled)') || $('[data-act="next"]');
 if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } if(el.dataset.act==='next'){const r=el.getBoundingClientRect(),bottom=window.visualViewport?window.visualViewport.height:window.innerHeight;if(r.bottom>bottom-95||r.top<0)el.scrollIntoView({block:'center',behavior:motionOK()?'smooth':'auto'});} }
-}, 0);
+}, wait);
 }
 function finish(mode, cur) {
 const s = A.S.sess[mode], t = s.queue[s.i];
