@@ -4,11 +4,16 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Exact app version already committed in package.json, version.json and index.html (X.Y.Z)"
+        description: "Exact app version committed in package.json, version.json and index.html (X.Y.Z)"
         required: true
         type: string
+      build_android:
+        description: "Build and publish signed Android APK/AAB (requires Android signing secrets)"
+        required: true
+        default: true
+        type: boolean
       build_ios:
-        description: "Build and upload the iOS app to TestFlight (requires Apple signing secrets)"
+        description: "Build and upload iOS to TestFlight (requires Apple signing secrets)"
         required: true
         default: false
         type: boolean
@@ -22,6 +27,7 @@ concurrency:
 
 jobs:
   android-release:
+    if: ${{ inputs.build_android }}
     name: Signed Android APK and AAB
     runs-on: ubuntu-latest
     env:
@@ -43,7 +49,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Validate release version
+      - name: Validate release version and exact APK URL
         run: node scripts/check-release-version.mjs
       - name: Verify Android signing secrets
         shell: bash
@@ -62,20 +68,29 @@ jobs:
         run: npx cap add android
       - name: Sync Capacitor
         run: npx cap sync android
-      - name: Decode Android signing key
+      - name: Decode and verify Android signing key
         shell: bash
         run: |
           KEYSTORE_PATH="$RUNNER_TEMP/tiempos-release.jks"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           chmod 600 "$KEYSTORE_PATH"
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
           echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
-      - name: Configure release signing
+      - name: Configure Android version and release signing
         run: python3 scripts/configure-android-signing.py
       - name: Build signed APK and AAB
         run: |
           cd android
           ./gradlew --no-daemon clean assembleRelease bundleRelease
-      - name: Prepare release assets
+      - name: Verify APK signature
+        shell: bash
+        run: |
+          APK_PATH="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK_PATH"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK_PATH"
+      - name: Prepare release assets and checksums
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/release/app-release.apk dist/Tiempos-Android.apk
@@ -107,9 +122,8 @@ jobs:
             dist/SHA256SUMS.txt
 
   ios-testflight:
-    name: Signed iOS build and TestFlight upload
     if: ${{ inputs.build_ios }}
-    needs: android-release
+    name: Signed iOS build and TestFlight upload
     runs-on: macos-latest
     env:
       RELEASE_VERSION: ${{ inputs.version }}
@@ -127,7 +141,7 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: Validate release version
+      - name: Validate release version and exact APK URL
         run: node scripts/check-release-version.mjs
       - name: Verify Apple signing secrets
         shell: bash
