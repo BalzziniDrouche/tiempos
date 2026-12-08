@@ -44,7 +44,7 @@ The first production APK cannot be installed over the earlier debug APK because 
 
 ## 2. iOS / TestFlight (one-time Apple setup)
 
-A real iPhone/iPad build cannot be distributed as a freely downloadable IPA from GitHub Pages. Use TestFlight or the App Store.
+A real iPhone/iPad build cannot be distributed as an ordinary freely downloadable IPA from GitHub Pages. Use TestFlight or the App Store by default. In the EU, Apple also offers Web Distribution from an approved developer website, but eligibility is restricted (including an organization developer account, Apple approval, notarization, and a website domain registered in App Store Connect). A GitHub Pages URL alone does not grant that entitlement; a custom domain may be needed.
 
 Required Apple setup:
 
