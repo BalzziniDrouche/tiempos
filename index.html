@@ -7694,6 +7694,17 @@ async function checkTiemposUpdate(){
   const remote=await response.json();
   if(typeof remote.version!=='string'||!/^\d+(?:\.\d+){1,2}$/.test(remote.version))return;
   if(compareTiemposVersions(remote.version,TIEMPOS_APP_VERSION)<=0)return;
+  if(TIEMPOS_IS_NATIVE){
+   const platform=typeof window.Capacitor.getPlatform==='function'?window.Capacitor.getPlatform():'';
+   if(platform==='ios'){
+    if(typeof remote.iosInstallUrl!=='string'||!/^https:\/\/(testflight\.apple\.com\/join\/|apps\.apple\.com\/)/.test(remote.iosInstallUrl))return;
+   }else if(platform==='android'){
+    const releaseResponse=await fetch('https://api.github.com/repos/BalzziniDrouche/tiempos/releases/tags/v'+encodeURIComponent(remote.version),{cache:'no-store'});
+    if(!releaseResponse.ok)return;
+    const release=await releaseResponse.json();
+    if(!(release.assets||[]).some(function(asset){return asset.name==='Tiempos-Android.apk';}))return;
+   }else return;
+  }
   try{if(sessionStorage.getItem('tiempos.dismissed-update')===remote.version)return;}catch(e){}
   showTiemposUpdatePrompt(remote);
  }catch(e){}finally{TIEMPOS_UPDATE_CHECKING=false;}
