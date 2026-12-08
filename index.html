@@ -7718,7 +7718,7 @@ function activateTiemposUpdate(){
 }
 async function checkTiemposUpdate(force){
  if(TIEMPOS_UPDATE_CHECKING)return;
- if(!navigator.onLine){if(force){TIEMPOS_UPDATE_STATE={status:'offline',latestVersion:null,checkedAt:Date.now(),downloadUrl:'',platform:''};renderTiemposUpdateStatus();}return;}
+ if(!navigator.onLine){TIEMPOS_UPDATE_STATE={status:'offline',latestVersion:null,checkedAt:Date.now(),downloadUrl:'',platform:''};renderTiemposUpdateStatus();return;}
  if(!force&&Date.now()-TIEMPOS_UPDATE_LAST_CHECK<TIEMPOS_UPDATE_CHECK_INTERVAL)return;
  TIEMPOS_UPDATE_CHECKING=true;TIEMPOS_UPDATE_LAST_CHECK=Date.now();
  TIEMPOS_UPDATE_STATE={status:'checking',latestVersion:null,checkedAt:0,downloadUrl:'',platform:''};
