@@ -33,10 +33,13 @@ required = [
     "ANDROID_KEY_ALIAS",
     "ANDROID_KEY_PASSWORD",
 ]
-if any(token in source for token in required):
+present = [token in source for token in required]
+if all(present):
     print("Release signing configuration already present.")
     gradle.write_text(source, encoding="utf-8")
     sys.exit(0)
+if any(present):
+    sys.exit("Partial release signing configuration found. Refusing to produce an ambiguously signed APK.")
 
 android_match = re.search(r"\bandroid\s*\{", source)
 if not android_match:
