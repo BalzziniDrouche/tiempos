@@ -142,9 +142,6 @@ body{background-color:var(--bg);background-image:radial-gradient(ellipse at 9% 8
 .conjugation-table td:first-child{white-space:nowrap;color:var(--fg);font-weight:650}
 .conjugation-table td:nth-child(2){white-space:nowrap;color:var(--muted);font-size:12px}
 .conjugation-table .conjugation-form{font-weight:700;color:var(--accent);overflow-wrap:anywhere}
-.search-verb-reference{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
-.search-verb-reference .verb-conjugation{padding:10px;border:0;background:transparent}
-.search-verb-reference .conjugation-list{grid-template-columns:1fr}
 @media(max-width:520px){.search-page{min-height:clamp(400px,calc(100svh - 205px),680px)}.search-hero-mark{width:88px}.library-verb-search{padding:11px}.verb-conjugation{padding:11px}.conjugation-list{grid-template-columns:1fr}.conjugation-tense{padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){.search-page,.conjugation-tense{scroll-behavior:auto}}
 
@@ -254,7 +251,7 @@ body{
 }
 .tense-matrix-item:active{transform:scale(.97)}
 .bottom-nav{
- position:relative;isolation:isolate;
+ isolation:isolate;
  background:transparent!important;border:0!important;border-radius:0!important;
  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
  padding:6px max(12px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
@@ -263,7 +260,7 @@ body{
 .bottom-nav::before{
  content:"";position:absolute;z-index:0;pointer-events:none;
  left:max(12px,env(safe-area-inset-left,0px));top:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));
- width:calc((100% - 48px)/4);border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);
+ width:calc((100% - max(12px,env(safe-area-inset-left,0px)) - max(12px,env(safe-area-inset-right,0px)) - 24px)/4);border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);
  border-radius:17px;
  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--surface)),color-mix(in srgb,var(--g-subj) 15%,var(--surface)));
  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 5px 16px rgba(28,55,110,.12);
