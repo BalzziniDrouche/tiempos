@@ -1,14 +1,14 @@
 import { readFile } from 'node:fs/promises';
 
 const expected = process.env.RELEASE_VERSION;
-if (!expected || !/^\\d+\\.\\d+\\.\\d+$/.test(expected)) {
+if (!expected || !/^\d+\.\d+\.\d+$/.test(expected)) {
   throw new Error('RELEASE_VERSION must use the format X.Y.Z');
 }
 
 const pkg = JSON.parse(await readFile('package.json', 'utf8'));
 const manifest = JSON.parse(await readFile('version.json', 'utf8'));
 const html = await readFile('index.html', 'utf8');
-const match = html.match(/<meta\\s+name=["']app-version["']\\s+content=["']([^"']+)["']/i);
+const match = html.match(/<meta\s+name=["']app-version["']\s+content=["']([^"']+)["']/i);
 const appVersion = match?.[1];
 
 const versions = {
