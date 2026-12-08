@@ -7628,6 +7628,7 @@ if (bad.length) loaded.error = 'Пропущены некорректные за
 
 if (window.__DATA && window.__SW && /^https?:$/.test(location.protocol) && !('serviceWorker' in navigator)) {offlineWarning=true;}
 const TIEMPOS_APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'3.9.5';
+const TIEMPOS_APP_BUILD_CHANNEL=(document.querySelector('meta[name="app-build-channel"]')||{}).content||'web';
 const TIEMPOS_IS_NATIVE=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
 const TIEMPOS_UPDATE_MANIFEST='https://raw.githubusercontent.com/BalzziniDrouche/tiempos/main/version.json';
 let TIEMPOS_UPDATE_LAST_CHECK=0,TIEMPOS_UPDATE_CHECKING=false,TIEMPOS_UPDATE_DIALOG=null,TIEMPOS_UPDATE_RELOADING=false;
@@ -7640,6 +7641,7 @@ function tiemposUpdateStatusText(){
  if(st.status==='offline')return en?'No internet connection. Connect and check again.':'Нет подключения к интернету. Подключись и проверь ещё раз.';
  if(st.status==='up-to-date')return (en?'Installed version ':'Установлена последняя версия ')+TIEMPOS_APP_VERSION+'.'+checked;
  if(st.status==='available')return (en?'Update ':'Доступно обновление ')+version+(en?'. The installer is published.':' — установочный файл опубликован.')+checked;
+ if(st.status==='production-switch')return (en?'Signed production APK ':'Подписанный production APK ')+version+(en?' is ready. This preview build has a different signature: export your backup, uninstall this app, then install the APK.':' готов. У тестовой сборки другая подпись: экспортируй резервную копию, удали это приложение и установи APK.')+checked;
  if(st.status==='waiting-apk')return (en?'GitHub lists version ':'На GitHub указана версия ')+version+(en?', but its signed Android APK is not published yet.':' — но подписанный Android APK ещё не опубликован.')+checked;
  if(st.status==='waiting-ios')return (en?'Version ':'Версия ')+version+(en?' is available, but its TestFlight/App Store link is not configured yet.':' доступна, но ссылка TestFlight/App Store ещё не настроена.')+checked;
  if(st.status==='error')return (en?'Could not check GitHub updates. Try again later.':'Не удалось проверить обновления GitHub. Попробуй ещё раз.')+checked;
@@ -7676,24 +7678,27 @@ function showTiemposUpdatePrompt(remote){
  const iosInstallAvailable=typeof remote.iosInstallUrl==='string'&&/^https:\/\/(testflight\.apple\.com\/join\/|apps\.apple\.com\/)/.test(remote.iosInstallUrl);
  const iosInstallUrl=iosInstallAvailable?remote.iosInstallUrl:releaseUrl;
  const nativeUpdateUrl=nativePlatform==='ios'?iosInstallUrl:androidApkUrl;
+ const productionSwitch=nativePlatform==='android'&&TIEMPOS_UPDATE_STATE.status==='production-switch';
  const overlay=document.createElement('div');overlay.id='tiempos-update-dialog';overlay.className='update-overlay';
  const card=document.createElement('section');card.className='update-card';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','tiempos-update-title');
  const kicker=document.createElement('div');kicker.className='update-kicker';kicker.textContent='TIEMPOS · UPDATE';
  const title=document.createElement('h2');title.id='tiempos-update-title';title.textContent=en?'Update available':'Доступно обновление';
  const message=document.createElement('p');
  message.textContent=nativeApp
-  ?(nativePlatform==='ios'
+  ?(productionSwitch
+    ?(en?'A signed production APK for version '+remote.version+' is ready. This preview/debug build has a different signing key. Export your learning backup, uninstall this app, install the APK, then import your backup.':'Подписанный production APK версии '+remote.version+' готов. У этой тестовой сборки другой ключ подписи. Сначала экспортируй учебный прогресс, удали это приложение, установи APK и затем импортируй резервную копию.')
+    :(nativePlatform==='ios'
     ?(iosInstallAvailable
       ?(en?'A new version ('+remote.version+') is ready. Open TestFlight or the App Store to update.':'Доступна версия '+remote.version+'. Открой TestFlight или App Store, чтобы обновить приложение.')
       :(en?'A new version ('+remote.version+') is ready, but the iOS distribution link has not been published yet.':'Доступна версия '+remote.version+', но ссылка на iOS-релиз ещё не опубликована.'))
-    :(en?'A new version ('+remote.version+') is ready. Download the signed APK; Android will ask you to confirm installation.':'Доступна версия '+remote.version+'. Скачай подписанный APK; Android запросит подтверждение установки.'))
+    :(en?'A new version ('+remote.version+') is ready. Download the signed APK; Android will ask you to confirm installation.':'Доступна версия '+remote.version+'. Скачай подписанный APK; Android запросит подтверждение установки.')))
   :(en?'A new version ('+remote.version+') is ready. Update now to get the latest improvements. Your learning progress stays on this device.':'Доступна версия '+remote.version+'. Обнови приложение, чтобы получить последние улучшения. Твой учебный прогресс останется на устройстве.');
  const actions=document.createElement('div');actions.className='update-actions';
  const later=document.createElement('button');later.type='button';later.className='btn';later.textContent=en?'Later':'Позже';
  later.addEventListener('click',function(){try{sessionStorage.setItem('tiempos.dismissed-update',remote.version);}catch(e){}overlay.remove();TIEMPOS_UPDATE_DIALOG=null;});
  let update;
  if(nativeApp){
-  update=document.createElement('a');update.href=nativeUpdateUrl;update.target='_blank';update.rel='noopener noreferrer';update.className='btn primary';update.textContent=nativePlatform==='ios'?(iosInstallAvailable?(en?'Open TestFlight / App Store':'Открыть TestFlight / App Store'):(en?'Open release notes':'Открыть страницу релизов')):(en?'Download APK':'Скачать APK');
+  update=document.createElement('a');update.href=nativeUpdateUrl;update.target='_blank';update.rel='noopener noreferrer';update.className='btn primary';update.textContent=nativePlatform==='ios'?(iosInstallAvailable?(en?'Open TestFlight / App Store':'Открыть TestFlight / App Store'):(en?'Open release notes':'Открыть страницу релизов')):(productionSwitch?(en?'Download production APK':'Скачать production APK'):(en?'Download APK':'Скачать APK'));
   update.addEventListener('click',function(){overlay.remove();TIEMPOS_UPDATE_DIALOG=null;});
  }else{
   update=document.createElement('button');update.type='button';update.className='btn primary';update.textContent=en?'Update now':'Обновить сейчас';
@@ -7729,45 +7734,44 @@ async function checkTiemposUpdate(force){
   const remote=await response.json();
   if(typeof remote.version!=='string'||!/^\d+(?:\.\d+){1,2}$/.test(remote.version))throw new Error('Invalid version manifest');
   const comparison=compareTiemposVersions(remote.version,TIEMPOS_APP_VERSION);
-  if(comparison<=0){
-   TIEMPOS_UPDATE_STATE={status:'up-to-date',latestVersion:remote.version,checkedAt:Date.now(),downloadUrl:'',platform:''};
-   return;
-  }
-  let downloadUrl='',platform='web',status='available';
-  if(TIEMPOS_IS_NATIVE){
-   platform=typeof window.Capacitor.getPlatform==='function'?window.Capacitor.getPlatform():'';
-   if(platform==='android'){
-    const expectedUrl='https://github.com/BalzziniDrouche/tiempos/releases/download/v'+remote.version+'/Tiempos-Android.apk';
-    if(remote.androidApkUrl!==expectedUrl){
+  let downloadUrl='',platform=TIEMPOS_IS_NATIVE&&typeof window.Capacitor.getPlatform==='function'?window.Capacitor.getPlatform():'web',status='up-to-date';
+  if(!TIEMPOS_IS_NATIVE){
+   if(comparison>0)status='available';
+  }else if(platform==='android'){
+   const expectedUrl='https://github.com/BalzziniDrouche/tiempos/releases/download/v'+remote.version+'/Tiempos-Android.apk';
+   if(remote.androidApkUrl===expectedUrl){
+    const releaseResponse=await fetch('https://api.github.com/repos/BalzziniDrouche/tiempos/releases/tags/v'+encodeURIComponent(remote.version),{cache:'no-store'});
+    if(releaseResponse.status===404){
      status='waiting-apk';
     }else{
-     const releaseResponse=await fetch('https://api.github.com/repos/BalzziniDrouche/tiempos/releases/tags/v'+encodeURIComponent(remote.version),{cache:'no-store'});
-     if(releaseResponse.status===404){
-      status='waiting-apk';
-     }else{
-      if(!releaseResponse.ok)throw new Error('Release API HTTP '+releaseResponse.status);
-      const release=await releaseResponse.json();
-      const asset=(release.assets||[]).find(function(item){return item.name==='Tiempos-Android.apk'&&item.browser_download_url===expectedUrl;});
-      if(asset)downloadUrl=asset.browser_download_url;
-      else status='waiting-apk';
-     }
+     if(!releaseResponse.ok)throw new Error('Release API HTTP '+releaseResponse.status);
+     const release=await releaseResponse.json();
+     const asset=(release.assets||[]).find(function(item){return item.name==='Tiempos-Android.apk'&&item.browser_download_url===expectedUrl;});
+     if(asset){
+      downloadUrl=asset.browser_download_url;
+      if(TIEMPOS_APP_BUILD_CHANNEL!=='release')status='production-switch';
+      else status=comparison>0?'available':'up-to-date';
+     }else status='waiting-apk';
     }
-   }else if(platform==='ios'){
+   }else status='waiting-apk';
+  }else if(platform==='ios'){
+   if(comparison>0){
     const validIos=typeof remote.iosInstallUrl==='string'&&/^https:\/\/(testflight\.apple\.com\/join\/|apps\.apple\.com\/)/.test(remote.iosInstallUrl);
-    if(validIos)downloadUrl=remote.iosInstallUrl;
+    if(validIos) {downloadUrl=remote.iosInstallUrl;status='available';}
     else status='waiting-ios';
-   }else{
-    status='waiting-apk';
    }
+  }else{
+   status='error';
   }
   TIEMPOS_UPDATE_STATE={status:status,latestVersion:remote.version,checkedAt:Date.now(),downloadUrl:downloadUrl,platform:platform};
   renderTiemposUpdateStatus();
-  if(status==='available'){
+  if(status==='available'||status==='production-switch'){
    try{if(sessionStorage.getItem('tiempos.dismissed-update')===remote.version)return;}catch(e){}
    remote.androidApkUrl=downloadUrl||remote.androidApkUrl;
    showTiemposUpdatePrompt(remote);
   }
  }catch(e){
+  TIEMPOS_UPDATE_LAST_CHECK=Date.now()-TIEMPOS_UPDATE_CHECK_INTERVAL+5*60*1000;
   TIEMPOS_UPDATE_STATE={status:'error',latestVersion:null,checkedAt:Date.now(),downloadUrl:'',platform:''};
   renderTiemposUpdateStatus();
  }finally{
