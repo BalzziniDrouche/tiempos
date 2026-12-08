@@ -19,7 +19,7 @@ Choose and save the keystore password and key password in a password manager. Do
 
 Encode the file as one Base64 line:
 
-- macOS: `base64 -i tiempos-release.jks | tr -d '\\n'`
+- macOS: `base64 -i tiempos-release.jks | tr -d '\n'`
 - Linux: `base64 -w 0 tiempos-release.jks`
 
 In GitHub open **Settings → Secrets and variables → Actions → New repository secret** and add:
