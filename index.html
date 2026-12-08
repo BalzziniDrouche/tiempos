@@ -7641,7 +7641,8 @@ function showTiemposUpdatePrompt(remote){
  const nativePlatform=nativeApp&&typeof window.Capacitor.getPlatform==='function'?window.Capacitor.getPlatform():'web';
  const releaseUrl=typeof remote.releaseUrl==='string'&&remote.releaseUrl.indexOf('https://github.com/BalzziniDrouche/tiempos/releases/')===0?remote.releaseUrl:'https://github.com/BalzziniDrouche/tiempos/releases/latest';
  const androidApkUrl=typeof remote.androidApkUrl==='string'&&remote.androidApkUrl.indexOf('https://github.com/BalzziniDrouche/tiempos/releases/latest/download/')===0?remote.androidApkUrl:releaseUrl;
- const iosInstallUrl=typeof remote.iosInstallUrl==='string'&&/^https:\/\/(testflight\.apple\.com\/join\/|apps\.apple\.com\/)/.test(remote.iosInstallUrl)?remote.iosInstallUrl:releaseUrl;
+ const iosInstallAvailable=typeof remote.iosInstallUrl==='string'&&/^https:\/\/(testflight\.apple\.com\/join\/|apps\.apple\.com\/)/.test(remote.iosInstallUrl);
+ const iosInstallUrl=iosInstallAvailable?remote.iosInstallUrl:releaseUrl;
  const nativeUpdateUrl=nativePlatform==='ios'?iosInstallUrl:androidApkUrl;
  const overlay=document.createElement('div');overlay.id='tiempos-update-dialog';overlay.className='update-overlay';
  const card=document.createElement('section');card.className='update-card';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','tiempos-update-title');
@@ -7650,7 +7651,9 @@ function showTiemposUpdatePrompt(remote){
  const message=document.createElement('p');
  message.textContent=nativeApp
   ?(nativePlatform==='ios'
-    ?(en?'A new version ('+remote.version+') is ready. Open TestFlight or the App Store to update.':'Доступна версия '+remote.version+'. Открой TestFlight или App Store, чтобы обновить приложение.')
+    ?(iosInstallAvailable
+      ?(en?'A new version ('+remote.version+') is ready. Open TestFlight or the App Store to update.':'Доступна версия '+remote.version+'. Открой TestFlight или App Store, чтобы обновить приложение.')
+      :(en?'A new version ('+remote.version+') is ready, but the iOS distribution link has not been published yet.':'Доступна версия '+remote.version+', но ссылка на iOS-релиз ещё не опубликована.'))
     :(en?'A new version ('+remote.version+') is ready. Download the signed APK; Android will ask you to confirm installation.':'Доступна версия '+remote.version+'. Скачай подписанный APK; Android запросит подтверждение установки.'))
   :(en?'A new version ('+remote.version+') is ready. Update now to get the latest improvements. Your learning progress stays on this device.':'Доступна версия '+remote.version+'. Обнови приложение, чтобы получить последние улучшения. Твой учебный прогресс останется на устройстве.');
  const actions=document.createElement('div');actions.className='update-actions';
@@ -7658,7 +7661,7 @@ function showTiemposUpdatePrompt(remote){
  later.addEventListener('click',function(){try{sessionStorage.setItem('tiempos.dismissed-update',remote.version);}catch(e){}overlay.remove();TIEMPOS_UPDATE_DIALOG=null;});
  let update;
  if(nativeApp){
-  update=document.createElement('a');update.href=nativeUpdateUrl;update.target='_blank';update.rel='noopener noreferrer';update.className='btn primary';update.textContent=nativePlatform==='ios'?(en?'Open TestFlight / App Store':'Открыть TestFlight / App Store'):(en?'Download APK':'Скачать APK');
+  update=document.createElement('a');update.href=nativeUpdateUrl;update.target='_blank';update.rel='noopener noreferrer';update.className='btn primary';update.textContent=nativePlatform==='ios'?(iosInstallAvailable?(en?'Open TestFlight / App Store':'Открыть TestFlight / App Store'):(en?'Open release notes':'Открыть страницу релизов')):(en?'Download APK':'Скачать APK');
   update.addEventListener('click',function(){overlay.remove();TIEMPOS_UPDATE_DIALOG=null;});
  }else{
   update=document.createElement('button');update.type='button';update.className='btn primary';update.textContent=en?'Update now':'Обновить сейчас';
