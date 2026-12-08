@@ -11,7 +11,11 @@ on:
       - "package.json"
       - "capacitor.config.ts"
       - "scripts/**"
+      - "install.html"
+      - "sw.js"
+      - "docs/**"
       - ".github/workflows/mobile-build.yml"
+      - ".github/workflows/mobile-release.yml"
 
 permissions:
   contents: read
