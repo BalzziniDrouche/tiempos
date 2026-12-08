@@ -6972,7 +6972,7 @@ function libraryPageHead(title,description){return '<section class="library-page
 function verbsPageHTML(){return libraryPageHead('Глаголы','Список глаголов с фильтрами по типам.')+referenceHTML();}
 function comparePageHTML(){return libraryPageHead('Сравнение времён','Сопоставь значения, примеры и временные отношения.')+timelineHTML().replace('<details class="card" id="timeline">','<details class="card" id="timeline" open>');}
 function vocabularyPageHTML(){return libraryPageHead('Лексика','Слова и выражения по темам с примерами и переводами.')+vocabularyHTML();}
-function settingsHTML(){const xp=xpOf(),lv=levelOf(xp);return '<section class="page-intro"><h1>Настройки</h1><p class="muted">Настрой приложение под себя.</p></section>'+asSection(uiSettings())+'<section class="card profile-summary"><h2>Мой прогресс</h2><p><strong>'+esc(lv.name)+'</strong> · '+xp+' XP</p><p class="muted small">Серия: '+streak()+' дн.</p></section>'+statisticsHTML()+'<details class="card settings-section"><summary>Мои данные и резервные копии</summary><p class="muted small">Резервная копия включает прогресс, настройки, изученные темы, дни занятий.</p><div class="row"><button class="btn" data-act="backup-export">Экспорт JSON</button><button class="btn" data-act="backup-import">Импорт JSON</button><button class="btn" data-act="backup-merge">Объединить прогресс</button></div><p class="muted small">Перенос между устройствами: экспортируй JSON, перенеси его через выбранное хранилище и объедини на другом устройстве. Приложение не отправляет данные автоматически. При независимых занятиях счётчики объединяются консервативно (максимум, а не сумма).</p><input hidden type="file" id="backupFile" accept=".json,application/json"><input hidden type="file" id="mergeFile" accept=".json,application/json"></details>'+'<p class="muted small hubfoot">Tiempos 3.9.3 · Автономное приложение</p>';}
+function settingsHTML(){const xp=xpOf(),lv=levelOf(xp);return '<section class="page-intro"><h1>Настройки</h1><p class="muted">Настрой приложение под себя.</p></section>'+asSection(uiSettings())+'<section class="card profile-summary"><h2>Мой прогресс</h2><p><strong>'+esc(lv.name)+'</strong> · '+xp+' XP</p><p class="muted small">Серия: '+streak()+' дн.</p></section>'+statisticsHTML()+appUpdateCardHTML()+'<details class="card settings-section"><summary>Мои данные и резервные копии</summary><p class="muted small">Резервная копия включает прогресс, настройки, изученные темы, дни занятий.</p><div class="row"><button class="btn" data-act="backup-export">Экспорт JSON</button><button class="btn" data-act="backup-import">Импорт JSON</button><button class="btn" data-act="backup-merge">Объединить прогресс</button></div><p class="muted small">Перенос между устройствами: экспортируй JSON, перенеси его через выбранное хранилище и объедини на другом устройстве. Приложение не отправляет данные автоматически. При независимых занятиях счётчики объединяются консервативно (максимум, а не сумма).</p><input hidden type="file" id="backupFile" accept=".json,application/json"><input hidden type="file" id="mergeFile" accept=".json,application/json"></details>'+'<p class="muted small hubfoot">Tiempos '+TIEMPOS_APP_VERSION+' · Автономное приложение</p>';}
 function searchPageHTML(){return searchHTML();}
 function todayWordHTML(){
 const seed=today().replace(/\D/g,'').split('').reduce((n,c)=>n+Number(c),0),w=VOCABULARY[seed%VOCABULARY.length];
@@ -7474,6 +7474,7 @@ if (act === 'toggle-extras') { const panel = $('#extras-panel'); if (!panel) ret
 if (act==='backup-export'){exportBackup();return;}
 if(act==='backup-merge'){$('#mergeFile').click();return;}
 if (act==='backup-import'){$('#backupFile').click();return;}
+if(act==='check-updates'){checkTiemposUpdate(true);return;}
 if (act==='speak'){speakSpanish(b.getAttribute('data-speech'));return;}
 if (act==='dict-reveal'){const ss=A.S.sess[mode],val=$('#ans')?$('#ans').value:'';ss.hintText=ss.queue[ss.i].answer[0];render();if($('#ans')){$('#ans').value=val;$('#ans').focus();}return;}
 if (act === 'soon') { toast('Это время ещё в работе: добавляю по одному, по порядку.'); return; }
@@ -7630,6 +7631,36 @@ const TIEMPOS_APP_VERSION=(document.querySelector('meta[name="app-version"]')||{
 const TIEMPOS_IS_NATIVE=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
 const TIEMPOS_UPDATE_MANIFEST='https://raw.githubusercontent.com/BalzziniDrouche/tiempos/main/version.json';
 let TIEMPOS_UPDATE_LAST_CHECK=0,TIEMPOS_UPDATE_CHECKING=false,TIEMPOS_UPDATE_DIALOG=null,TIEMPOS_UPDATE_RELOADING=false;
+const TIEMPOS_UPDATE_CHECK_INTERVAL=6*60*60*1000;
+let TIEMPOS_UPDATE_STATE={status:'idle',latestVersion:null,checkedAt:0,downloadUrl:'',platform:''};
+function tiemposUpdateStatusText(){
+ const en=ui.lang==='en',st=TIEMPOS_UPDATE_STATE,version=st.latestVersion||'';
+ const checked=st.checkedAt?(en?' Last check: ':' Последняя проверка: ')+new Date(st.checkedAt).toLocaleTimeString(en?'en-US':'ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
+ if(st.status==='checking')return en?'Checking GitHub for updates…':'Проверяю обновления на GitHub…';
+ if(st.status==='offline')return en?'No internet connection. Connect and check again.':'Нет подключения к интернету. Подключись и проверь ещё раз.';
+ if(st.status==='up-to-date')return (en?'Installed version ':'Установлена последняя версия ')+TIEMPOS_APP_VERSION+'.'+checked;
+ if(st.status==='available')return (en?'Update ':'Доступно обновление ')+version+(en?'. The installer is published.':' — установочный файл опубликован.')+checked;
+ if(st.status==='waiting-apk')return (en?'GitHub lists version ':'На GitHub указана версия ')+version+(en?', but its signed Android APK is not published yet.':' — но подписанный Android APK ещё не опубликован.')+checked;
+ if(st.status==='waiting-ios')return (en?'Version ':'Версия ')+version+(en?' is available, but its TestFlight/App Store link is not configured yet.':' доступна, но ссылка TestFlight/App Store ещё не настроена.')+checked;
+ if(st.status==='error')return (en?'Could not check GitHub updates. Try again later.':'Не удалось проверить обновления GitHub. Попробуй ещё раз.')+checked;
+ return (en?'Installed version ':'Установленная версия ')+TIEMPOS_APP_VERSION+(en+'. Press “Check for updates” to check GitHub.':'. Нажми «Проверить обновления», чтобы проверить GitHub.');
+}
+function renderTiemposUpdateStatus(){
+ const status=document.getElementById('app-update-status');
+ if(status)status.textContent=tiemposUpdateStatusText();
+ const check=document.getElementById('app-update-check');
+ if(check){check.disabled=TIEMPOS_UPDATE_STATE.status==='checking';check.textContent=ui.lang==='en'?'Check for updates':'Проверить обновления';}
+ const link=document.getElementById('app-update-download');
+ if(link){
+  link.hidden=!TIEMPOS_UPDATE_STATE.downloadUrl;
+  link.href=TIEMPOS_UPDATE_STATE.downloadUrl||'#';
+  link.textContent=TIEMPOS_UPDATE_STATE.platform==='ios'?(ui.lang==='en'?'Open TestFlight / App Store':'Открыть TestFlight / App Store'):(ui.lang==='en'?'Download Android APK':'Скачать APK для Android');
+ }
+}
+function appUpdateCardHTML(){
+ const en=ui.lang==='en';
+ return '<section class="card settings-section" id="app-update-card"><h2>'+(en?'App version & updates':'Версия приложения и обновления')+'</h2><p class="muted small" id="app-update-status">'+esc(tiemposUpdateStatusText())+'</p><div class="row"><button type="button" class="btn" id="app-update-check" data-act="check-updates">'+(en?'Check for updates':'Проверить обновления')+'</button><a class="btn primary" id="app-update-download" href="#" target="_blank" rel="noopener noreferrer" hidden>'+(en?'Download Android APK':'Скачать APK для Android')+'</a></div><p class="muted small">'+(en?'Tiempos checks the public GitHub version manifest. Android updates are offered only after a signed APK is attached to the matching release. Installation is always confirmed by Android.':'Tiempos проверяет публичную версию на GitHub. Android-обновление предлагается только после публикации подписанного APK именно для этой версии. Установку всегда подтверждает Android.')+'</p></section>';
+}
 function compareTiemposVersions(a,b){
  const left=String(a).split('.').map(x=>parseInt(x,10)||0),right=String(b).split('.').map(x=>parseInt(x,10)||0);
  for(let i=0;i<Math.max(left.length,right.length);i++){const d=(left[i]||0)-(right[i]||0);if(d)return d;}
@@ -7641,7 +7672,7 @@ function showTiemposUpdatePrompt(remote){
  const nativeApp=TIEMPOS_IS_NATIVE;
  const nativePlatform=nativeApp&&typeof window.Capacitor.getPlatform==='function'?window.Capacitor.getPlatform():'web';
  const releaseUrl=typeof remote.releaseUrl==='string'&&remote.releaseUrl.indexOf('https://github.com/BalzziniDrouche/tiempos/releases/')===0?remote.releaseUrl:'https://github.com/BalzziniDrouche/tiempos/releases/latest';
- const androidApkUrl=typeof remote.androidApkUrl==='string'&&remote.androidApkUrl.indexOf('https://github.com/BalzziniDrouche/tiempos/releases/latest/download/')===0?remote.androidApkUrl:releaseUrl;
+ const androidApkUrl=TIEMPOS_UPDATE_STATE.downloadUrl||releaseUrl;
  const iosInstallAvailable=typeof remote.iosInstallUrl==='string'&&/^https:\/\/(testflight\.apple\.com\/join\/|apps\.apple\.com\/)/.test(remote.iosInstallUrl);
  const iosInstallUrl=iosInstallAvailable?remote.iosInstallUrl:releaseUrl;
  const nativeUpdateUrl=nativePlatform==='ios'?iosInstallUrl:androidApkUrl;
@@ -7685,29 +7716,64 @@ function activateTiemposUpdate(){
   else location.reload();
  }).catch(function(){location.reload();});
 }
-async function checkTiemposUpdate(){
- if(TIEMPOS_UPDATE_CHECKING||!navigator.onLine||Date.now()-TIEMPOS_UPDATE_LAST_CHECK<300000)return;
+async function checkTiemposUpdate(force){
+ if(TIEMPOS_UPDATE_CHECKING)return;
+ if(!navigator.onLine){if(force){TIEMPOS_UPDATE_STATE={status:'offline',latestVersion:null,checkedAt:Date.now(),downloadUrl:'',platform:''};renderTiemposUpdateStatus();}return;}
+ if(!force&&Date.now()-TIEMPOS_UPDATE_LAST_CHECK<TIEMPOS_UPDATE_CHECK_INTERVAL)return;
  TIEMPOS_UPDATE_CHECKING=true;TIEMPOS_UPDATE_LAST_CHECK=Date.now();
+ TIEMPOS_UPDATE_STATE={status:'checking',latestVersion:null,checkedAt:0,downloadUrl:'',platform:''};
+ renderTiemposUpdateStatus();
  try{
   const response=await fetch(TIEMPOS_UPDATE_MANIFEST,{cache:'no-store'});
-  if(!response.ok)return;
+  if(!response.ok)throw new Error('Manifest HTTP '+response.status);
   const remote=await response.json();
-  if(typeof remote.version!=='string'||!/^\d+(?:\.\d+){1,2}$/.test(remote.version))return;
-  if(compareTiemposVersions(remote.version,TIEMPOS_APP_VERSION)<=0)return;
-  if(TIEMPOS_IS_NATIVE){
-   const platform=typeof window.Capacitor.getPlatform==='function'?window.Capacitor.getPlatform():'';
-   if(platform==='ios'){
-    if(typeof remote.iosInstallUrl!=='string'||!/^https:\/\/(testflight\.apple\.com\/join\/|apps\.apple\.com\/)/.test(remote.iosInstallUrl))return;
-   }else if(platform==='android'){
-    const releaseResponse=await fetch('https://api.github.com/repos/BalzziniDrouche/tiempos/releases/tags/v'+encodeURIComponent(remote.version),{cache:'no-store'});
-    if(!releaseResponse.ok)return;
-    const release=await releaseResponse.json();
-    if(!(release.assets||[]).some(function(asset){return asset.name==='Tiempos-Android.apk';}))return;
-   }else return;
+  if(typeof remote.version!=='string'||!/^\d+(?:\.\d+){1,2}$/.test(remote.version))throw new Error('Invalid version manifest');
+  const comparison=compareTiemposVersions(remote.version,TIEMPOS_APP_VERSION);
+  if(comparison<=0){
+   TIEMPOS_UPDATE_STATE={status:'up-to-date',latestVersion:remote.version,checkedAt:Date.now(),downloadUrl:'',platform:''};
+   return;
   }
-  try{if(sessionStorage.getItem('tiempos.dismissed-update')===remote.version)return;}catch(e){}
-  showTiemposUpdatePrompt(remote);
- }catch(e){}finally{TIEMPOS_UPDATE_CHECKING=false;}
+  let downloadUrl='',platform='web',status='available';
+  if(TIEMPOS_IS_NATIVE){
+   platform=typeof window.Capacitor.getPlatform==='function'?window.Capacitor.getPlatform():'';
+   if(platform==='android'){
+    const expectedUrl='https://github.com/BalzziniDrouche/tiempos/releases/download/v'+remote.version+'/Tiempos-Android.apk';
+    if(remote.androidApkUrl!==expectedUrl){
+     status='waiting-apk';
+    }else{
+     const releaseResponse=await fetch('https://api.github.com/repos/BalzziniDrouche/tiempos/releases/tags/v'+encodeURIComponent(remote.version),{cache:'no-store'});
+     if(releaseResponse.status===404){
+      status='waiting-apk';
+     }else{
+      if(!releaseResponse.ok)throw new Error('Release API HTTP '+releaseResponse.status);
+      const release=await releaseResponse.json();
+      const asset=(release.assets||[]).find(function(item){return item.name==='Tiempos-Android.apk'&&item.browser_download_url===expectedUrl;});
+      if(asset)downloadUrl=asset.browser_download_url;
+      else status='waiting-apk';
+     }
+    }
+   }else if(platform==='ios'){
+    const validIos=typeof remote.iosInstallUrl==='string'&&/^https:\/\/(testflight\.apple\.com\/join\/|apps\.apple\.com\/)/.test(remote.iosInstallUrl);
+    if(validIos)downloadUrl=remote.iosInstallUrl;
+    else status='waiting-ios';
+   }else{
+    status='waiting-apk';
+   }
+  }
+  TIEMPOS_UPDATE_STATE={status:status,latestVersion:remote.version,checkedAt:Date.now(),downloadUrl:downloadUrl,platform:platform};
+  renderTiemposUpdateStatus();
+  if(status==='available'){
+   try{if(sessionStorage.getItem('tiempos.dismissed-update')===remote.version)return;}catch(e){}
+   remote.androidApkUrl=downloadUrl||remote.androidApkUrl;
+   showTiemposUpdatePrompt(remote);
+  }
+ }catch(e){
+  TIEMPOS_UPDATE_STATE={status:'error',latestVersion:null,checkedAt:Date.now(),downloadUrl:'',platform:''};
+  renderTiemposUpdateStatus();
+ }finally{
+  TIEMPOS_UPDATE_CHECKING=false;
+  renderTiemposUpdateStatus();
+ }
 }
 window.addEventListener('load',function(){
  if(!TIEMPOS_IS_NATIVE&&window.__DATA&&window.__SW&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
@@ -7721,7 +7787,8 @@ window.addEventListener('load',function(){
  checkTiemposUpdate();
 });
 document.addEventListener('visibilitychange',function(){if(!document.hidden)checkTiemposUpdate();});
-window.addEventListener('online',checkTiemposUpdate);
+window.addEventListener('online',function(){checkTiemposUpdate(true);});
+window.setInterval(function(){if(!document.hidden)checkTiemposUpdate();},TIEMPOS_UPDATE_CHECK_INTERVAL);
 
 boot().then(function () {
 const r = routeFromHash();
