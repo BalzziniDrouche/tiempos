@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Установка Tiempos на Android, iPhone и iPad.">
+  <title>Установка Tiempos</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0c1222;--panel:rgba(255,255,255,.075);--line:rgba(255,255,255,.13);--fg:#f4f6ff;--muted:#aeb9d1;--accent:#a9c8ff;--mint:#9cebd4}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:28px 18px 44px;color:var(--fg);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 18% 8%,rgba(93,126,205,.36),transparent 42%),radial-gradient(ellipse at 88% 28%,rgba(55,176,154,.2),transparent 38%),linear-gradient(145deg,#0b1020,#17223b 52%,#0b1524);background-attachment:fixed}
+    a{color:inherit}
+    .wrap{width:min(920px,100%);margin:0 auto}
+    header{display:flex;align-items:center;gap:12px;margin:0 0 42px}
+    header img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 6px 18px rgba(0,0,0,.2))}
+    .brand{font-weight:850;font-size:20px;letter-spacing:.02em}
+    .brand small{display:block;color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.13em;text-transform:uppercase}
+    .hero{max-width:680px;margin-bottom:30px}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.055);color:var(--mint);font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+    h1{margin:17px 0 12px;font-size:clamp(34px,7vw,58px);line-height:1.04;letter-spacing:-.045em}
+    .lead{max-width:590px;color:var(--muted);font-size:17px}
+    .version{display:inline-flex;margin-top:8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;color:#d9e3f7;font-size:12px;font-variant-numeric:tabular-nums}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+    .card{min-height:270px;padding:23px;border:1px solid var(--line);border-radius:25px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.045));box-shadow:0 20px 70px rgba(0,0,0,.18);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+    .device{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.07);color:var(--accent)}
+    .card h2{margin:17px 0 6px;font-size:23px}
+    .card p{margin:0 0 17px;color:var(--muted);font-size:14px}
+    .button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 17px;border:1px solid rgba(255,255,255,.23);border-radius:14px;background:linear-gradient(135deg,rgba(174,204,255,.24),rgba(135,226,207,.16));color:#fff;text-decoration:none;font-size:14px;font-weight:800;transition:transform .18s ease,background .18s ease}
+    .button:hover{transform:translateY(-2px);background:linear-gradient(135deg,rgba(174,204,255,.34),rgba(135,226,207,.24))}
+    .button.secondary{background:rgba(255,255,255,.055)}
+    .button[hidden]{display:none}
+    .status{margin-top:12px!important;font-size:12px!important}
+    .steps{margin:12px 0 0;padding-left:19px;color:#d2d9e9;font-size:13px}
+    .steps li{padding:3px 0}
+    .foot{margin-top:24px;padding:17px 3px;color:var(--muted);font-size:12px}
+    .foot a{color:#dce7ff;text-decoration:none}
+    .links{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+    @media(max-width:680px){body{padding:20px 15px 32px}header{margin-bottom:34px}.grid{grid-template-columns:1fr}.card{min-height:0}.hero{margin-bottom:18px}}
+    @media(prefers-reduced-motion:reduce){.button{transition:none}.button:hover{transform:none}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <img src="./logo.svg" alt="" width="48" height="48">
+      <div class="brand">Tiempos<small>Spanish, made clearer</small></div>
+    </header>
+
+    <section class="hero">
+      <span class="eyebrow">Установка приложения</span>
+      <h1>Испанский всегда под рукой.</h1>
+      <p class="lead">Установи Tiempos на телефон. Сохраняй свой прогресс, повторяй слова и тренируй времена в удобном формате.</p>
+      <span class="version" id="version">Версия 3.9.5</span>
+    </section>
+
+    <section class="grid" aria-label="Способы установки">
+      <article class="card">
+        <div class="device" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M10 18.5h4"/></svg>
+        </div>
+        <h2>Android</h2>
+        <p>Подписанный APK для установки напрямую. Android покажет системное подтверждение установки.</p>
+        <a class="button" id="android-download" href="https://github.com/BalzziniDrouche/tiempos/releases/latest" hidden>Скачать APK</a>
+        <a class="button secondary" id="android-releases" href="https://github.com/BalzziniDrouche/tiempos/releases/latest">Открыть GitHub Releases</a>
+        <p class="status" id="android-status">Проверяем наличие последней подписанной сборки…</p>
+        <div class="links"><a href="./">Открыть веб-приложение</a></div>
+      </article>
+
+      <article class="card">
+        <div class="device" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="2.5" width="17" height="19" rx="3"/><path d="M9 18.5h6"/></svg>
+        </div>
+        <h2>iPhone и iPad</h2>
+        <p>Нативная версия будет распространяться через TestFlight или App Store. Прямая установка IPA с GitHub не поддерживается iOS.</p>
+        <a class="button" id="ios-testflight" href="#" hidden>Открыть TestFlight</a>
+        <div id="ios-pwa">
+          <p class="status">Пока можно установить веб-версию как приложение:</p>
+          <ol class="steps">
+            <li>Открой Tiempos в Safari.</li>
+            <li>Нажми «Поделиться».</li>
+            <li>Выбери «На экран Домой» и подтверди.</li>
+          </ol>
+          <div class="links"><a class="button secondary" href="./">Открыть Tiempos</a></div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="foot">
+      Учебный прогресс хранится на устройстве. Перед сменой устройства экспортируй резервную копию в разделе «Мои данные».
+      <div class="links">
+        <a href="https://github.com/BalzziniDrouche/tiempos">Исходный код</a>
+        <a href="https://github.com/BalzziniDrouche/tiempos/releases">Все релизы</a>
+        <a href="./">Веб-версия</a>
+      </div>
+    </footer>
+  </main>
+  <script>
+    const REPO='BalzziniDrouche/tiempos';
+    const versionEl=document.getElementById('version');
+    const androidButton=document.getElementById('android-download');
+    const androidStatus=document.getElementById('android-status');
+    const iosButton=document.getElementById('ios-testflight');
+    const iosPwa=document.getElementById('ios-pwa');
+
+    fetch('./version.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(config=>{
+      if(config.version)versionEl.textContent='Версия '+config.version;
+      if(config.iosInstallUrl&&/^https:\/\/(testflight\.apple\.com\/join\/|apps\.apple\.com\/)/.test(config.iosInstallUrl)){
+        iosButton.href=config.iosInstallUrl;
+        iosButton.hidden=false;
+        iosButton.textContent=config.iosInstallUrl.includes('testflight.apple.com')?'Открыть TestFlight':'Открыть App Store';
+        iosPwa.hidden=true;
+      }
+    }).catch(()=>{});
+
+    fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
+      .then(r=>r.ok?r.json():Promise.reject())
+      .then(release=>{
+        const apk=(release.assets||[]).find(asset=>asset.name==='Tiempos-Android.apk');
+        if(apk){
+          androidButton.href=apk.browser_download_url;
+          androidButton.hidden=false;
+          androidStatus.textContent='Доступна версия '+release.tag_name+'. Размер файла: '+(apk.size/1024/1024).toFixed(1)+' МБ.';
+        }else{
+          androidStatus.textContent='Подписанный APK появится здесь после публикации первого мобильного релиза.';
+        }
+      })
+      .catch(()=>{androidStatus.textContent='Пока нет опубликованной подписанной сборки. Можно установить веб-версию через браузер.';});
+  </script>
+</body>
+</html>
