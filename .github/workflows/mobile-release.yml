@@ -63,6 +63,8 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Prepare web bundle
+        env:
+          TIEMPOS_BUILD_CHANNEL: release
         run: npm run build:web
       - name: Create Android project
         run: npx cap add android
@@ -155,6 +157,8 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Prepare web bundle
+        env:
+          TIEMPOS_BUILD_CHANNEL: release
         run: npm run build:web
       - name: Create iOS project
         run: npx cap add ios
