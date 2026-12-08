@@ -6495,8 +6495,44 @@ function materialsHTML(){const extras=GROUPS_META.filter(g=>['nonf','mix'].inclu
 function asSection(html){return html.replace(/^<details([^>]*)>/,'<section$1>').replace(/<section([^>]*?) open>/,'<section$1>').replace('<summary>','<h2>').replace('</summary>','</h2>').replace(/<\/details>$/,'</section>');}
 function libraryHTML(){return '<section class="page-intro"><h1>Справочник</h1><p class="muted">Глаголы, лексика и сравнение времён.</p></section><nav class="library-nav" aria-label="Справочные материалы"><button class="btn'+(hubPage==='reference'?' primary':'')+'" data-act="hub-page" data-id="reference" aria-pressed="'+(hubPage==='reference')+'">Глаголы</button><button class="btn'+(hubPage==='vocabulary'?' primary':'')+'" data-act="hub-page" data-id="vocabulary" aria-pressed="'+(hubPage==='vocabulary')+'">Лексика</button><button class="btn'+(hubPage==='compare'?' primary':'')+'" data-act="hub-page" data-id="compare" aria-pressed="'+(hubPage==='compare')+'">Сравнение времён</button></nav>'+asSection(hubPage==='compare'?timelineHTML():referenceHTML());}
 function settingsHTML(){const xp=xpOf(),lv=levelOf(xp);return '<section class="page-intro"><h1>Настройки</h1><p class="muted">Настрой приложение под себя.</p></section>'+asSection(uiSettings())+'<section class="card profile-summary"><h2>Мой прогресс</h2><p><strong>'+esc(lv.name)+'</strong> · '+xp+' XP</p><p class="muted small">Серия: '+streak()+' дн.</p></section>'+statisticsHTML()+'<details class="card settings-section"><summary>Мои данные и резервные копии</summary><p class="muted small">Резервная копия включает прогресс, настройки, изученные темы, дни занятий.</p><div class="row"><button class="btn" data-act="backup-export">Экспорт JSON</button><button class="btn" data-act="backup-import">Импорт JSON</button><button class="btn" data-act="backup-merge">Объединить прогресс</button></div><p class="muted small">Перенос между устройствами: экспортируй JSON, перенеси его через выбранное хранилище и объедини на другом устройстве. Приложение не отправляет данные автоматически. При независимых занятиях счётчики объединяются консервативно (максимум, а не сумма).</p><input hidden type="file" id="backupFile" accept=".json,application/json"><input hidden type="file" id="mergeFile" accept=".json,application/json"></details>'+'<p class="muted small hubfoot">Tiempos 3.5 · Автономное приложение</p>';}
-function hubHTML(){if(hubPage==='settings')return settingsHTML();return searchHTML()+(hubPage==='vocabulary'?vocabularyHTML():hubPage==='materials'?materialsHTML():hubPage==='reference'||hubPage==='compare'?libraryHTML():'<section class="page-intro today-intro"><h1>Сегодня</h1></section>'+dailyCard()+'<section class="learning-shortcuts"><button class="shortcut" data-act="hub-page" data-id="materials"><span><strong>Изучать времена</strong><small>Теория, спряжение и практика</small></span><span aria-hidden="true">›</span></button><button class="shortcut" data-act="hub-page" data-id="reference"><span><strong>Справочные материалы</strong><small>Глаголы и сравнение времён</small></span><span aria-hidden="true">›</span></button></section>');}
-function openHub(page){if(!HUB_PAGES.includes(page))page='today';A=null;closeSheet(true,false);hubPage=page;if(page!=='settings')learningPage=page;setHash('menu/'+page);render();}
+function searchPageHTML(){
+return '<section class="page-intro search-intro"><h1>Поиск</h1><p class="muted">Найди нужное время, глагол или слово на испанском.</p></section>'+searchHTML()+
+'<section class="card search-suggestions"><strong>Популярные запросы</strong><div class="search-suggestion-list">'+[['ser','ser'],['estar','estar'],['tener','tener'],['indefinido','indefinido'],['desayuno','desayuno']].map(([q,label])=>'<button type="button" class="search-suggestion" data-act="search-suggest" data-query="'+esc(q)+'">'+esc(label)+'</button>').join('')+'</div><p class="muted small">Поиск работает по временам, инфинитивам, испанским словам, переводам и темам.</p></section>';
+}
+function todayWordHTML(){
+const seed=today().replace(/\D/g,'').split('').reduce((n,c)=>n+Number(c),0),w=VOCABULARY[seed%VOCABULARY.length];
+return '<section class="card word-of-day"><div class="word-day-head"><span class="muted small">✨ СЛОВО ДНЯ</span><span class="word-topic">'+esc(w.topic)+'</span></div><div class="word-day-main"><strong lang="es">'+esc(w.es)+'</strong><button type="button" class="btn sm" data-act="speak" data-speech="'+esc(w.es)+'">🔊 Слушать</button></div><p class="word-day-meaning">'+(todayWordRevealed?esc(w.ru):'Попробуй вспомнить перевод, прежде чем открыть ответ.')+'</p>'+(todayWordRevealed?'<p class="word-day-example" lang="es">'+esc(w.example)+'</p><p class="muted small">'+esc(w.translation)+'</p>':'')+'<button type="button" class="btn sm" data-act="today-word-toggle">'+(todayWordRevealed?'Скрыть значение':'Показать значение')+'</button></section>';
+}
+function todayDashboardHTML(){
+const totals=READY.reduce((a,r)=>{const t=r.totals();a.ok+=t.ok;a.bad+=t.bad;return a;},{ok:0,bad:0}),n=totals.ok+totals.bad,accuracy=n?Math.round(totals.ok/n*100):0;
+const xp=xpOf(),lv=levelOf(xp),due=READY.reduce((a,r)=>a+r.dueIds().length,0),done=days[today()]||0;
+const week=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=dkey(d);week.push({key,count:days[key]||0,label:d.toLocaleDateString(ui.lang==='en'?'en-US':'ru-RU',{weekday:'short'})});}
+const maxWeek=Math.max(1,...week.map(x=>x.count)),weekTotal=week.reduce((a,x)=>a+x.count,0);
+const skills=READY.filter(r=>r.id!=='mix'&&r.totals().all>0).map(r=>({name:r.meta.name,pct:r.mastery(),all:r.totals().all})).sort((a,b)=>a.pct-b.pct).slice(0,5);
+const dateLabel=new Date().toLocaleDateString(ui.lang==='en'?'en-US':'ru-RU',{weekday:'long',day:'numeric',month:'long'});
+return '<div class="today-dashboard"><section class="page-intro today-intro"><p class="muted small">'+esc(dateLabel)+'</p><h1>Сегодня</h1><p class="muted">Твой прогресс, маленькие победы и следующий шаг.</p></section>'+
+dailyCard()+
+'<section class="today-metrics"><article class="today-metric"><span>Ответов всего</span><strong>'+n+'</strong><small>в истории</small></article><article class="today-metric"><span>Точность</span><strong>'+(n?accuracy+'%':'—')+'</strong><small>правильных ответов</small></article><article class="today-metric"><span>Серия</span><strong>'+streak()+' 🔥</strong><small>дней подряд</small></article><article class="today-metric"><span>Повторить</span><strong>'+due+'</strong><small>заданий ждут тебя</small></article></section>'+
+'<section class="card today-level"><div class="today-level-head"><div><span class="muted small">ТВОЙ УРОВЕНЬ</span><strong>'+esc(lv.name)+'</strong></div><b>'+xp+' XP</b></div><div class="progressbar"><i style="width:'+lv.pct+'%"></i></div><p class="muted small">Уровень '+lv.n+' · '+(lv.hi?Math.max(0,lv.hi-xp)+' XP до следующего уровня':'максимальный уровень')+'</p></section>'+
+'<section class="card today-panel"><div class="today-panel-head"><div><h2>Активность за неделю</h2><p class="muted small">Ответов по дням</p></div><strong>'+weekTotal+'</strong></div><div class="week-chart" role="img" aria-label="'+esc(week.map(x=>x.key+': '+x.count).join(', '))+'">'+week.map(x=>'<div class="week-column"><span class="week-count">'+(x.count||'')+'</span><div class="week-bar-track"><i class="week-bar'+(x.key===today()?' is-today':'')+'" style="height:'+Math.max(4,Math.round(x.count/maxWeek*88))+'px"></i></div><small>'+esc(x.label)+'</small></div>').join('')+'</div><p class="muted small">Каждый ответ добавляет очки и помогает поддерживать серию занятий.</p></section>'+
+'<section class="card today-panel"><div class="today-panel-head"><div><h2>Прогресс по разделам</h2><p class="muted small">Освоение изученных тем</p></div></div>'+(skills.length?'<div class="skill-chart">'+skills.map(x=>'<div class="skill-item"><div class="skill-label"><strong>'+esc(x.name)+'</strong><span>'+x.pct+'%</span></div><div class="skill-track"><i style="width:'+x.pct+'%"></i></div></div>').join('')+'</div>':'<p class="muted small">Пока мало данных — начни первую тренировку, и здесь появится твой прогресс.</p>')+'</section>'+
+'<section class="today-quick"><button type="button" class="btn primary" data-act="today-surprise">🎲 Сюрприз · 5 заданий</button><button type="button" class="btn" data-act="today-listening">🎧 Пятиминутное аудирование</button></section>'+
+todayWordHTML()+'</div>';
+}
+function hubHTML(){
+if(hubPage==='settings')return settingsHTML();
+if(hubPage==='search')return searchPageHTML();
+if(hubPage==='vocabulary')return vocabularyHTML();
+if(hubPage==='materials')return materialsHTML();
+if(hubPage==='reference'||hubPage==='compare')return libraryHTML();
+return todayDashboardHTML();
+}
+function openHub(page){
+if(!HUB_PAGES.includes(page))page='search';
+A=null;closeSheet(true,false);hubPage=page;
+if(page!=='settings'&&page!=='search')learningPage=page;
+setHash('menu/'+page);render();
+}
 
 function tenseHead() {
 const m = A.meta, pct = A.mastery();
