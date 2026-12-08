@@ -1,13 +1,52 @@
-/* Tiempos: cache isolated by application scope and release. */
+/* Tiempos: cache isolated by application scope and release.
+   A new release waits until the learner confirms the update. */
 const PREFIX = 'tiempos-' + encodeURIComponent(self.registration.scope) + '-';
-const V = PREFIX + 'v3.9.3-search-icons-organic-gradient';
+const V = PREFIX + 'v3.9.4-matrix-labels-confirmed-update';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'logo.svg', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-maskable-512.png'];
 const URLS = new Set(FILES.map(f => new URL(f, self.registration.scope).href));
-self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch', e=>{
- const r=e.request,u=new URL(r.url); if(r.method!=='GET'||u.origin!==location.origin||!u.href.startsWith(self.registration.scope))return;
- if(r.mode==='navigate') {e.respondWith(fetch(r).catch(async()=>{const cache=await caches.open(V);return (await cache.match(new URL('index.html',self.registration.scope)))||Response.error();}));return;}
- u.search='';u.hash='';if(!URLS.has(u.href))return;
- e.respondWith(caches.open(V).then(async c=>(await c.match(u.href))||fetch(r)));
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(V)
+      .then(cache => cache.addAll(FILES.map(file => new Request(new URL(file, self.registration.scope), { cache: 'reload' }))))
+  );
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    event.waitUntil(self.skipWaiting());
+  }
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== V).map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== location.origin || !url.href.startsWith(self.registration.scope)) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      caches.open(V).then(async cache => {
+        const indexUrl = new URL('index.html', self.registration.scope).href;
+        const cached = await cache.match(indexUrl);
+        if (cached) return cached;
+        const response = await fetch(request);
+        if (response.ok) await cache.put(indexUrl, response.clone());
+        return response;
+      }).catch(() => Response.error())
+    );
+    return;
+  }
+
+  url.search = '';
+  url.hash = '';
+  if (!URLS.has(url.href)) return;
+  event.respondWith(caches.open(V).then(async cache => (await cache.match(url.href)) || fetch(request)));
 });
