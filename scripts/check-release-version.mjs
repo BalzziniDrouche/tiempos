@@ -1,0 +1,25 @@
+import { readFile } from 'node:fs/promises';
+
+const expected = process.env.RELEASE_VERSION;
+if (!expected || !/^\\d+\\.\\d+\\.\\d+$/.test(expected)) {
+  throw new Error('RELEASE_VERSION must use the format X.Y.Z');
+}
+
+const pkg = JSON.parse(await readFile('package.json', 'utf8'));
+const manifest = JSON.parse(await readFile('version.json', 'utf8'));
+const html = await readFile('index.html', 'utf8');
+const match = html.match(/<meta\\s+name=["']app-version["']\\s+content=["']([^"']+)["']/i);
+const appVersion = match?.[1];
+
+const versions = {
+  input: expected,
+  package: pkg.version,
+  manifest: manifest.version,
+  html: appVersion
+};
+const mismatches = Object.entries(versions).filter(([key, value]) => value !== expected);
+if (mismatches.length) {
+  throw new Error('Release version mismatch: ' + JSON.stringify(versions) +
+    '. Update package.json, version.json and the app-version meta tag on main first.');
+}
+console.log('Release version validated:', expected);
