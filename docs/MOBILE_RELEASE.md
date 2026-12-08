@@ -73,6 +73,7 @@ After Apple processes the build, create a TestFlight public link (or use the App
 ## 3. Release and update behavior
 
 - The PWA checks `version.json`, asks before activating a new Service Worker cache, and preserves local progress.
+- Browser/PWA storage and the native app's WebView storage are separate. Before the first switch to Android/iOS, export JSON from **My data** in the browser app and import it in the native app.
 - The native Android app checks the same manifest and opens the signed APK download. Android itself asks the user to confirm installation; an app distributed outside Google Play cannot silently install an APK.
 - The native iOS app directs users to TestFlight/App Store. TestFlight/App Store manage native app updates.
 - The installer page is https://balzzinidrouche.github.io/tiempos/install.html.
