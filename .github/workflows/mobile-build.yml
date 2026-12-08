@@ -32,6 +32,13 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 24
+      - name: Validate release metadata
+        shell: bash
+        run: |
+          export RELEASE_VERSION="$(node -e "console.log(JSON.parse(require('fs').readFileSync('version.json','utf8')).version)")"
+          node scripts/check-release-version.mjs
+      - name: Check embedded JavaScript syntax
+        run: node scripts/check-web-syntax.mjs
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
