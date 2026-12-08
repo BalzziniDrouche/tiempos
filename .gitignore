@@ -16,3 +16,7 @@ build/
 *.p8
 .env
 .env.*
+
+# Python validation helpers
+__pycache__/
+*.py[cod]
