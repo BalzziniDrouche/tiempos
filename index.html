@@ -6233,7 +6233,7 @@ function createNF(R){
   const cfg=baseCfg();
   if(q==='mix')return ()=>build(cfg);
   if(q==='adaptive')return ()=>build(Object.assign({},cfg,{srcFile:false,srcGen:true}));
-  if(q==='forms')return ()=>build(Object.assign({},cfg,{srcFile:false,srcGen:true}));
+  if(q==='forms')return ()=>build(Object.assign({},cfg,{srcFile:false,srcGen:true,kinds:mixed?['conj']:cfg.kinds}));
   if(q==='context')return ()=>build(Object.assign({},cfg,{srcFile:true,srcGen:false}));
   if(q==='past'||q==='mood')return ()=>build(Object.assign({},cfg,{srcFile:true,srcGen:false,onlyTopics:[q==='past'?'Прошедшие времена':'Indicativo и Subjuntivo']}));
   if(q==='basic')return ()=>build(Object.assign({},cfg,{srcFile:false,srcGen:true,engines:['presente','perfecto','indefinido','imperfecto','futuro','imperativo','gerundio','participio','infinitivo']}));
