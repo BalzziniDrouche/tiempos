@@ -46,7 +46,9 @@ jobs:
           python3 -m py_compile scripts/configure-android-signing.py
           TEMP_DIR="$(mktemp -d)"
           trap 'rm -rf "$TEMP_DIR"' EXIT
-          cp package.json version.json index.html sw.js README.md scripts/bump-version.mjs scripts/check-release-version.mjs "$TEMP_DIR/"
+          mkdir -p "$TEMP_DIR/scripts"
+          cp package.json version.json index.html sw.js README.md "$TEMP_DIR/"
+          cp scripts/bump-version.mjs scripts/check-release-version.mjs "$TEMP_DIR/scripts/"
           (
             cd "$TEMP_DIR"
             node scripts/bump-version.mjs 99.0.0
