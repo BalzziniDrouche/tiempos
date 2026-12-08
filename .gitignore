@@ -6,3 +6,13 @@ dist/
 build/
 .gradle/
 .DS_Store
+
+
+# Never commit signing material or local secrets
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+*.p8
+.env
+.env.*
