@@ -31,7 +31,9 @@ In GitHub open **Settings → Secrets and variables → Actions → New reposito
 | `ANDROID_KEY_ALIAS` | `tiempos` |
 | `ANDROID_KEY_PASSWORD` | Key password |
 
-After all four secrets exist, open **Actions → Mobile release → Run workflow**, enter the exact version already published in `package.json`, `version.json` and the `app-version` meta tag (currently **3.9.5**), then run it. The workflow builds a signed APK and AAB, creates a GitHub Release, and attaches:
+After all four secrets exist, prepare a release version from the repository root. For example, `node scripts/bump-version.mjs 3.9.6` updates `package.json`, `version.json` (including the version-specific APK URL), the HTML app-version meta tag, the Service Worker cache key and the current README version. Add release notes and commit these changes to `main`.
+
+Then open **Actions → Mobile release → Run workflow**, enter the same version, leave **Build signed Android APK/AAB** enabled, and run it. The workflow validates all version fields and the exact APK URL, checks the keystore, builds the APK/AAB, verifies the APK signature, creates a GitHub Release, and attaches:
 
 - `Tiempos-Android.apk` — direct install for Android
 - `Tiempos-Android.aab` — Google Play upload package
@@ -74,8 +76,10 @@ After Apple processes the build, create a TestFlight public link (or use the App
 
 - The PWA checks `version.json`, asks before activating a new Service Worker cache, and preserves local progress.
 - Browser/PWA storage and the native app's WebView storage are separate. Before the first switch to Android/iOS, export JSON from **My data** in the browser app and import it in the native app.
-- The native Android app checks the same manifest and opens the signed APK download. Android itself asks the user to confirm installation; an app distributed outside Google Play cannot silently install an APK.
+- The native Android app checks the same manifest and verifies that the exact matching GitHub Release contains `Tiempos-Android.apk` before offering the update. The Settings page shows the installed version, latest version, last check and whether the signed APK is published. Checks run on launch/resume/network restoration and every six hours; the Settings button can force a manual check. Android itself asks the user to confirm installation; an app distributed outside Google Play cannot silently install an APK.
+- If the manifest has a newer version but its matching release asset is missing, the app displays **APK not published yet** and does not show a broken download prompt.
 - The native iOS app directs users to TestFlight/App Store. TestFlight/App Store manage native app updates.
 - The installer page is https://balzzinidrouche.github.io/tiempos/install.html.
+- Monitor production builds at https://github.com/BalzziniDrouche/tiempos/actions/workflows/mobile-release.yml. The release workflow deliberately fails rather than publishing an unsigned or incorrectly versioned APK when signing secrets are absent.
 
 Never store signing keys, passwords, certificates or API private keys in repository files or commit history. Use GitHub Actions secrets only.
