@@ -1,6 +1,6 @@
 /* Tiempos: cache isolated by application scope and release. */
 const PREFIX = 'tiempos-' + encodeURIComponent(self.registration.scope) + '-';
-const V = PREFIX + 'v3.6-search-dashboard';
+const V = PREFIX + 'v3.7-search-reference-navigation';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'logo.svg', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-maskable-512.png'];
 const URLS = new Set(FILES.map(f => new URL(f, self.registration.scope).href));
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
