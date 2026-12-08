@@ -11,7 +11,7 @@ const html = await readFile('index.html', 'utf8');
 const sw = await readFile('sw.js', 'utf8');
 const match = html.match(/<meta\s+name=["']app-version["']\s+content=["']([^"']+)["']/i);
 const appVersion = match?.[1];
-const cacheMatch = sw.match(/const V = PREFIX \\+ ['"]([^'"]+)['"]/);
+const cacheMatch = sw.match(/const V = PREFIX \+ ['"]([^'"]+)['"]/);
 const swCacheVersion = cacheMatch?.[1];
 const expectedApkUrl = `https://github.com/BalzziniDrouche/tiempos/releases/download/v${expected}/Tiempos-Android.apk`;
 
