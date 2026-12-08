@@ -12,9 +12,14 @@ let sw = await readFile('sw.js', 'utf8');
 let readme = await readFile('README.md', 'utf8');
 
 const oldVersion = pkg.version;
-if (nextVersion === oldVersion) throw new Error('The requested version is already current.');
 const versionPattern = /^\d+\.\d+\.\d+$/;
 if (!versionPattern.test(oldVersion)) throw new Error('Current package.json version is invalid.');
+const parts = value => value.split('.').map(Number);
+const currentParts = parts(oldVersion), nextParts = parts(nextVersion);
+const comparison = nextParts[0] - currentParts[0] ||
+  nextParts[1] - currentParts[1] ||
+  nextParts[2] - currentParts[2];
+if (comparison <= 0) throw new Error('The new version must be greater than the current version ' + oldVersion + '.');
 
 const metaPattern = /(<meta\s+name=["']app-version["']\s+content=["'])[^"']+(["'])/i;
 if (!metaPattern.test(html)) throw new Error('Could not find the app-version meta tag.');
