@@ -8,16 +8,18 @@ if (!expected || !/^\d+\.\d+\.\d+$/.test(expected)) {
 const pkg = JSON.parse(await readFile('package.json', 'utf8'));
 const manifest = JSON.parse(await readFile('version.json', 'utf8'));
 const html = await readFile('index.html', 'utf8');
+const sw = await readFile('sw.js', 'utf8');
 const match = html.match(/<meta\s+name=["']app-version["']\s+content=["']([^"']+)["']/i);
 const appVersion = match?.[1];
+const cacheMatch = sw.match(/const V = PREFIX \\+ ['"]([^'"]+)['"]/);
+const swCacheVersion = cacheMatch?.[1];
 const expectedApkUrl = `https://github.com/BalzziniDrouche/tiempos/releases/download/v${expected}/Tiempos-Android.apk`;
 
 const versions = {
   input: expected,
   package: pkg.version,
   manifest: manifest.version,
-  html: appVersion,
-  androidApkUrl: manifest.androidApkUrl
+  html: appVersion
 };
 const mismatches = Object.entries(versions).filter(([key, value]) => value !== expected);
 if (mismatches.length) {
@@ -26,6 +28,9 @@ if (mismatches.length) {
 }
 if (manifest.androidApkUrl !== expectedApkUrl) {
   throw new Error('androidApkUrl must point to the exact v' + expected + ' APK: ' + expectedApkUrl);
+}
+if (!swCacheVersion || !swCacheVersion.startsWith('v' + expected + '-')) {
+  throw new Error('Service Worker cache version must start with v' + expected + '- to prevent stale app assets.');
 }
 if (manifest.updatePolicy !== 'user-confirmed') {
   throw new Error('updatePolicy must remain user-confirmed.');
