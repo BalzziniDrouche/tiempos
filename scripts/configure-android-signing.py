@@ -9,6 +9,12 @@ if not gradle.exists():
     sys.exit("Android Gradle file not found: " + str(gradle))
 
 source = gradle.read_text(encoding="utf-8")
+release_version = __import__("os").environ.get("RELEASE_VERSION", "")
+version_code = __import__("os").environ.get("ANDROID_VERSION_CODE", "")
+if not re.fullmatch(r"\\d+\\.\\d+\\.\\d+", release_version):
+    sys.exit("RELEASE_VERSION must use the format X.Y.Z.")
+if not version_code.isdigit() or int(version_code) < 1:
+    sys.exit("ANDROID_VERSION_CODE must be a positive integer.")
 required = [
     "ANDROID_KEYSTORE_PATH",
     "ANDROID_KEYSTORE_PASSWORD",
