@@ -16,6 +16,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: mobile-preview-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android:
     name: Android debug APK
@@ -70,7 +74,7 @@ jobs:
         run: npx cap sync ios
       - name: Build for iOS Simulator
         run: |
-          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/tiempos-ios-build" CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/tiempos-ios-build" CODE_SIGNING_ALLOWED=NO build
       - name: Package simulator app
         run: |
           ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/tiempos-ios-build/Build/Products/Release-iphonesimulator/App.app" "$RUNNER_TEMP/Tiempos-iOS-Simulator.zip"
