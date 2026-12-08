@@ -2,7 +2,14 @@
 
 **Tiempos** — автономное приложение для изучения испанской грамматики и лексики. Оно объединяет справочник времён, спряжение глаголов, адаптивные упражнения, тематический словарь и интервальное повторение. Интерфейс доступен на русском и английском языках.
 
-Текущая версия: **3.9.4**.
+Текущая версия: **3.9.5**.
+
+## Что нового в 3.9.5
+
+- Подготовлена отдельная страница установки для GitHub Pages: [Установить Tiempos](https://balzzinidrouche.github.io/tiempos/install.html).
+- Встроенная проверка обновлений теперь направляет Android на загрузку подписанного APK, а iOS — в TestFlight или App Store, когда соответствующая ссылка опубликована.
+- Исправлена команда сборки iOS Simulator: Capacitor создаёт `App.xcodeproj`, а не `App.xcworkspace`.
+- Добавлены отдельный production workflow для подписанного Android APK/AAB и загрузки iOS-сборки в TestFlight, а также инструкции по настройке ключей и сертификатов.
 
 ## Что нового в 3.9.4
 
@@ -132,9 +139,13 @@
 5. После изменения веб-кода выполнять `npx cap sync`.
 6. Открывать проекты командами `npx cap open android` и `npx cap open ios`.
 
-Папки `www/`, `android/` и `ios/` генерируются и исключены из Git. Workflow **Mobile preview builds** собирает тестовый Android debug APK и приложение для iOS Simulator. Это проверочные артефакты, а не готовые магазинные релизы.
+Папки `www/`, `android/` и `ios/` генерируются и исключены из Git. Workflow **Mobile preview builds** собирает Android debug APK и приложение для iOS Simulator. Workflow **Mobile release** создаёт подписанный Android APK/AAB и, при включённой опции, отправляет iOS-сборку в TestFlight.
 
-Для публичного Android APK потребуется постоянный ключ подписи, хранящийся в GitHub Secrets, и release-сборка. Для установки на реальные iPhone/iPad требуется подпись Apple и распространение через TestFlight или App Store. Архив iOS Simulator нельзя установить на обычный iPhone.
+Публичные релизы требуют однократной настройки секретов GitHub Actions. Подробная инструкция: [`docs/MOBILE_RELEASE.md`](docs/MOBILE_RELEASE.md).
+
+## Установка Tiempos
+
+Открой страницу [balzzinidrouche.github.io/tiempos/install.html](https://balzzinidrouche.github.io/tiempos/install.html). Она показывает доступный Android APK из последнего GitHub Release и ссылку TestFlight, когда она будет добавлена. До публикации нативных сборок можно установить PWA: Chrome/Android — «Установить приложение», Safari/iPhone — «Поделиться» → «На экран Домой».
 
 ## Обновление без потери прогресса
 
