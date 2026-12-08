@@ -3,7 +3,7 @@
   "version": "3.9.5",
   "releaseUrl": "https://github.com/BalzziniDrouche/tiempos/releases/latest",
   "updatePolicy": "user-confirmed",
-  "androidApkUrl": "https://github.com/BalzziniDrouche/tiempos/releases/latest/download/Tiempos-Android.apk",
+  "androidApkUrl": "https://github.com/BalzziniDrouche/tiempos/releases/download/v3.9.5/Tiempos-Android.apk",
   "iosInstallUrl": "",
   "webAppUrl": "https://balzzinidrouche.github.io/tiempos/"
 }
