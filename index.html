@@ -6469,7 +6469,8 @@ let hubPage='search',learningPage='today',settingsReturnPage='today',todayWordRe
 const hubExpanded=new Set(['ind']);
 const GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l.6 3.2 2 .9 2.8-1.6 2 3.5-2.2 2.2v2.6l2.2 2.2-2 3.5-2.8-1.6-2 .9L14 21h-4l-.6-3.2-2-.9-2.8 1.6-2-3.5 2.2-2.2v-2.6L2.6 8l2-3.5 2.8 1.6 2-.9z" transform="translate(0 .5)"/></svg>';
 function bottomNavHTML(){
-const active=A?(A.id==='vocabulary'?'reference':learningPage):hubPage==='settings'?settingsReturnPage:['vocabulary','compare'].includes(hubPage)?'reference':hubPage;
+const currentHub=hubPage==='settings'?settingsReturnPage:hubPage;
+const active=A?(A.id==='vocabulary'?'reference':learningPage):['vocabulary','compare'].includes(currentHub)?'reference':currentHub;
 return '<nav class="bottom-nav" aria-label="Основная навигация">'+[
 ['search','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>','Поиск'],
 ['today','<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9h17M8 13h3M8 16.5h7"/></svg>','Сегодня'],
