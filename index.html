@@ -6938,7 +6938,7 @@ if (currentMode()) focusSoon();
 function routeFromHash() {
 const p = (location.hash || '').replace('#', '').split('/');
 if (RT[p[0]]) return { id: p[0], tab: TABS.some(function (t) { return t[0] === p[1]; }) ? p[1] : null };
-return { id: null, page:p[0]==='menu'&&HUB_PAGES.includes(p[1])?p[1]:'today' };
+return { id: null, page:p[0]==='menu'&&HUB_PAGES.includes(p[1])?p[1]:'search' };
 }
 const languageObserver=new MutationObserver(function(records){if(ui.lang!=='en')return;records.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===Node.TEXT_NODE)translateTextNode(n);else if(n.nodeType===Node.ELEMENT_NODE)applyLanguage(n);});});});
 languageObserver.observe(document.body,{childList:true,subtree:true});
@@ -6969,14 +6969,18 @@ const b = e.target.closest('[data-act]');
 if (!b) return;
 const act = b.getAttribute('data-act'), mode = b.getAttribute('data-mode') || currentMode();
 if (act === 'open') { openTense(b.getAttribute('data-id'), b.getAttribute('data-tab')); return; }
-if(act==='search-tense'){globalSearchQuery='';learningPage='materials';openTense(b.dataset.id,'theory');return;}
+if(act==='search-tense'){globalSearchQuery='';learningPage='search';openTense(b.dataset.id,'theory');return;}
 if(act==='search-verb'){refVerb=b.dataset.id;refQuery='';refOpen=true;globalSearchQuery='';openHub('reference');return;}
 if(act==='search-word'){globalSearchQuery='';vocabQuery=b.dataset.id;vocabTopic='all';vocabLevel='all';openHub('vocabulary');return;}
 if(act==='search-clear'){globalSearchQuery='';const inp=$('#global-search'),res=$('#global-search-results');if(inp)inp.value='';if(res){res.innerHTML=searchResultsHTML('');res.hidden=true;}const clear=$('.search-clear');if(clear)clear.hidden=true;return;}
+if(act==='search-suggest'){globalSearchQuery=b.dataset.query||'';render();const inp=$('#global-search');if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}return;}
 if(act==='ref-verb'){refVerb=b.dataset.id;refOpen=true;$('#ref-table').innerHTML=referenceTable();$('#ref-results').innerHTML=referenceResults();return;}
 if(act==='jump'){const el=document.getElementById(b.dataset.id);if(el){if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({behavior:motionOK()?'smooth':'auto',block:'start'});}return;}
 if(act==='hub-page'){if(A||hubPage!==b.dataset.id)openHub(b.dataset.id);return;}
 if(act==='hub-back'){openHub(learningPage);return;}
+if(act==='today-word-toggle'){todayWordRevealed=!todayWordRevealed;render();return;}
+if(act==='today-surprise'){const pool=READY.filter(r=>r.id!=='mix'&&r.tasks.length);const R=pool.length?pool[Math.floor(Math.random()*pool.length)]:RT.mix;openTense(R.id,'practice');launch(()=>R.P.build(Object.assign({},R.settings,{count:5})));return;}
+if(act==='today-listening'){openTense('vocabulary','practice');const fn=RT.vocabulary.P.quickFn('listen');if(fn)launch(fn);return;}
 if(act==='vocab-practice'){openTense('vocabulary','practice');const fn=RT.vocabulary.P.quickFn('mix');if(fn)launch(fn);return;}
 if(act==='vocab-review'){openTense('vocabulary','review');startReview();return;}
 if(act==='vocab-listen-review'){openTense('vocabulary','review');startReview(id=>RT.vocabulary.map[id]&&RT.vocabulary.map[id].format==='listen');return;}
@@ -7142,7 +7146,7 @@ window.addEventListener('load', function () { navigator.serviceWorker.register('
 }
 boot().then(function () {
 const r = routeFromHash();
-if (r.id) { A = RT[r.id]; if (r.tab) A.S.tab = r.tab; else A.S.tab = r.id==='vocabulary'?'practice':Object.keys(A.progress).length ? 'practice' : 'theory'; A.S.visited = true; }else{hubPage=r.page;if(hubPage!=='settings')learningPage=hubPage;}
+if (r.id) { A = RT[r.id]; if (r.tab) A.S.tab = r.tab; else A.S.tab = r.id==='vocabulary'?'practice':Object.keys(A.progress).length ? 'practice' : 'theory'; A.S.visited = true; }else{hubPage=r.page;if(hubPage!=='settings'&&hubPage!=='search')learningPage=hubPage;if(!location.hash)setHash('menu/search');}
 render();
 if (loaded.error) toast(loaded.error); showWarnings(); if(window.finishTiemposStartup)window.finishTiemposStartup();
 }, function (e) {
