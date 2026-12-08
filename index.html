@@ -7739,7 +7739,9 @@ async function checkTiemposUpdate(force){
    if(comparison>0)status='available';
   }else if(platform==='android'){
    const expectedUrl='https://github.com/BalzziniDrouche/tiempos/releases/download/v'+remote.version+'/Tiempos-Android.apk';
-   if(remote.androidApkUrl===expectedUrl){
+   if(comparison<=0&&TIEMPOS_APP_BUILD_CHANNEL==='release'){
+    status='up-to-date';
+   }else if(remote.androidApkUrl===expectedUrl){
     const releaseResponse=await fetch('https://api.github.com/repos/BalzziniDrouche/tiempos/releases/tags/v'+encodeURIComponent(remote.version),{cache:'no-store'});
     if(releaseResponse.status===404){
      status='waiting-apk';
@@ -7767,7 +7769,7 @@ async function checkTiemposUpdate(force){
   TIEMPOS_UPDATE_STATE={status:status,latestVersion:remote.version,checkedAt:Date.now(),downloadUrl:downloadUrl,platform:platform};
   renderTiemposUpdateStatus();
   if(status==='available'||status==='production-switch'){
-   try{if(sessionStorage.getItem('tiempos.dismissed-update')===remote.version)return;}catch(e){}
+   try{if(!force&&sessionStorage.getItem('tiempos.dismissed-update')===remote.version)return;}catch(e){}
    remote.androidApkUrl=downloadUrl||remote.androidApkUrl;
    showTiemposUpdatePrompt(remote);
   }
