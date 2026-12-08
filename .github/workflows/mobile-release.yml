@@ -85,7 +85,7 @@ jobs:
           cd android
           ./gradlew --no-daemon clean assembleRelease bundleRelease
       - name: Verify production build marker
-        run: unzip -p android/app/build/outputs/apk/release/app-release.apk assets/public/index.html | grep -Fq '<meta name="app-build-channel" content="release">'
+        run: unzip -p android/app/build/outputs/apk/release/app-release.apk assets/public/index.html | grep -F '<meta name="app-build-channel" content="release">' >/dev/null
       - name: Verify APK signature
         shell: bash
         run: |
