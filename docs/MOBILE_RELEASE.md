@@ -33,7 +33,7 @@ In GitHub open **Settings → Secrets and variables → Actions → New reposito
 
 After all four secrets exist, prepare a release version from the repository root. For example, `node scripts/bump-version.mjs 3.9.6` updates `package.json`, `version.json` (including the version-specific APK URL), the HTML app-version meta tag, the Service Worker cache key and the current README version. Add release notes and commit these changes to `main`.
 
-Then open **Actions → Mobile release → Run workflow**, enter the same version, leave **Build signed Android APK/AAB** enabled, and run it. The workflow validates all version fields and the exact APK URL, checks the keystore, builds the APK/AAB, verifies the APK signature, creates a GitHub Release, and attaches:
+A change to `version.json` pushed to `main` automatically triggers the signed Android release workflow. For the first release of the already committed version, or a retry after a failed build, open **Actions → Mobile release → Run workflow**, enter the same version, leave **Build signed Android APK/AAB** enabled, and run it. An existing published version is rejected; bump the version for every new release. The workflow validates all version fields and the exact APK URL, checks the keystore, builds the APK/AAB, verifies the APK signature, creates a GitHub Release, and attaches:
 
 - `Tiempos-Android.apk` — direct install for Android
 - `Tiempos-Android.aab` — Google Play upload package
