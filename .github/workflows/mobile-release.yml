@@ -1,6 +1,9 @@
 name: Mobile release
 
 on:
+  push:
+    branches: [main]
+    paths: ['version.json']
   workflow_dispatch:
     inputs:
       version:
@@ -22,12 +25,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: mobile-release-${{ inputs.version }}
+  group: mobile-release-production
   cancel-in-progress: false
 
 jobs:
   android-release:
-    if: ${{ inputs.build_android }}
+    if: ${{ github.event_name == 'push' || inputs.build_android }}
     name: Signed Android APK and AAB
     runs-on: ubuntu-latest
     env:
@@ -49,8 +52,22 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Resolve Android release version
+        shell: bash
+        run: |
+          VERSION="$(node -p "require('./version.json').version")"
+          if [[ -n "$RELEASE_VERSION" && "$RELEASE_VERSION" != "$VERSION" ]]; then exit 1; fi
+          echo "RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
       - name: Validate release version and exact APK URL
         run: node scripts/check-release-version.mjs
+      - name: Reject already published versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo '::error::Release already exists. Bump version before publishing.'
+            exit 1
+          fi
       - name: Verify Android signing secrets
         shell: bash
         run: |
@@ -104,7 +121,7 @@ jobs:
       - name: Upload signed Android artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Tiempos-Android-${{ inputs.version }}
+          name: Tiempos-Android-${{ env.RELEASE_VERSION }}
           path: |
             dist/Tiempos-Android.apk
             dist/Tiempos-Android.aab
@@ -114,9 +131,9 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ inputs.version }}
-          target_commitish: main
-          name: Tiempos v${{ inputs.version }}
+          tag_name: v${{ env.RELEASE_VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: Tiempos v${{ env.RELEASE_VERSION }}
           generate_release_notes: true
           make_latest: true
           fail_on_unmatched_files: true
