@@ -338,7 +338,8 @@ body.hubmode.search-home{
  padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;
 }
 body.hubmode.search-home .wrap{
- min-height:calc(var(--app-vh,100dvh) - 12px - env(safe-area-inset-top,0px) - 76px - env(safe-area-inset-bottom,0px));
+ height:calc(var(--app-vh,100dvh) - 12px - env(safe-area-inset-top,0px) - 76px - env(safe-area-inset-bottom,0px));
+ min-height:0;
 }
 body.hubmode.search-home #view{
  flex:1 1 auto;min-height:0;width:100%;align-self:stretch;
@@ -378,6 +379,14 @@ body.hubmode.search-home .search-field input::-webkit-search-decoration{-webkit-
  .tense-matrix{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
  .tense-matrix-item{min-height:54px;padding:0}
  .tense-matrix-item .tense-icon{width:28px;height:28px}
+}
+@media(max-height:560px) and (max-width:720px){
+ body.hubmode.search-home .search-page{gap:12px}
+ body.hubmode.search-home .search-hero-brand{gap:5px}
+ body.hubmode.search-home .search-hero-mark{width:clamp(58px,10vh,84px)}
+ body.hubmode.search-home .search-hero-brand h1{font-size:clamp(26px,4vh,36px)}
+ body.hubmode.search-home .search-field{min-height:48px}
+ body.hubmode.search-home .search-field input{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){
  #ambient-gradient::before,#ambient-gradient::after{animation:none!important}
