@@ -7643,7 +7643,7 @@ function tiemposUpdateStatusText(){
  if(st.status==='waiting-apk')return (en?'GitHub lists version ':'На GitHub указана версия ')+version+(en?', but its signed Android APK is not published yet.':' — но подписанный Android APK ещё не опубликован.')+checked;
  if(st.status==='waiting-ios')return (en?'Version ':'Версия ')+version+(en?' is available, but its TestFlight/App Store link is not configured yet.':' доступна, но ссылка TestFlight/App Store ещё не настроена.')+checked;
  if(st.status==='error')return (en?'Could not check GitHub updates. Try again later.':'Не удалось проверить обновления GitHub. Попробуй ещё раз.')+checked;
- return (en?'Installed version ':'Установленная версия ')+TIEMPOS_APP_VERSION+(en+'. Press “Check for updates” to check GitHub.':'. Нажми «Проверить обновления», чтобы проверить GitHub.');
+ return (en?'Installed version ':'Установленная версия ')+TIEMPOS_APP_VERSION+(en?'. Press “Check for updates” to check GitHub.':'. Нажми «Проверить обновления», чтобы проверить GitHub.');
 }
 function renderTiemposUpdateStatus(){
  const status=document.getElementById('app-update-status');
