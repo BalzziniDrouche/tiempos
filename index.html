@@ -7644,6 +7644,7 @@ pendingHubSwipeDirection=swipeDirection===1||swipeDirection===-1?swipeDirection:
 A=null;closeSheet(true,false);
 if(page==='settings'&&hubPage!=='settings')settingsReturnPage=hubPage;
 hubPage=page;
+setNavOpen(false);
 if(page!=='settings'&&page!=='search')learningPage=page;
 setHash('menu/'+page);render();
 }
