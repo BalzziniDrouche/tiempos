@@ -1,7 +1,7 @@
 /* Tiempos: cache isolated by application scope and release.
    A new release waits until the learner confirms the update. */
 const PREFIX = 'tiempos-' + encodeURIComponent(self.registration.scope) + '-';
-const V = PREFIX + 'v3.14.3-smooth-native-startup';
+const V = PREFIX + 'v3.14.4-smooth-native-startup-handoff';
 const FILES = ['./', 'index.html', 'vocabulary-extra.js', 'verbs-extra.js', 'manifest.webmanifest', 'icon.svg', 'logo.svg', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-maskable-512.png'];
 const URLS = new Set(FILES.map(f => new URL(f, self.registration.scope).href));
 

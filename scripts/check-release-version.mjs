@@ -21,11 +21,14 @@ const splashPlugin = pkg.dependencies?.['@capacitor/splash-screen'] || '';
 const assetsPlugin = pkg.devDependencies?.['@capacitor/assets'] || '';
 if (!(splashPlugin.startsWith('^9.') || splashPlugin.startsWith('9.'))) throw new Error('Install @capacitor/splash-screen for Capacitor 9.');
 if (!(assetsPlugin.startsWith('^4.') || assetsPlugin.startsWith('4.'))) throw new Error('Install @capacitor/assets 4+.');
-for (const token of ['launchShowDuration: 7500','launchAutoHide: true','launchFadeOutDuration: 360',"backgroundColor: '#13203b'","androidSplashResourceName: 'splash'","androidScaleType: 'CENTER_INSIDE'",'showSpinner: false']) {
+for (const token of ['launchShowDuration: 6500','launchAutoHide: true','launchFadeOutDuration: 360',"backgroundColor: '#13203b'","androidSplashResourceName: 'splash'","androidScaleType: 'CENTER_INSIDE'",'showSpinner: false']) {
   if (!config.includes(token)) throw new Error('Missing native splash config: ' + token);
 }
-if (!html.includes('splash.hide({fadeOutDuration:360})') || !html.includes('setTimeout(release,6500)') || !html.includes('prefers-reduced-motion:reduce')) {
-  throw new Error('The native-to-web startup handoff or fallback is incomplete.');
+if (!html.includes('splash.hide({fadeOutDuration:360})') || !html.includes("cap.registerPlugin('SplashScreen')") || !html.includes('cap.isNativePlatform()') || !html.includes('setTimeout(release,6500)') || !html.includes('prefers-reduced-motion:reduce')) {
+  throw new Error('The native-to-web startup handoff, plugin registration, or fallback is incomplete.');
+}
+if (!/render\(\);\s*if\s*\(loaded\.error\)[\s\S]{0,220}?finishTiemposStartup/.test(html)) {
+  throw new Error('The startup splash must remain visible until the first application render completes.');
 }
 if (!logo.includes('width="1024"') || !logo.includes('fill="#fff"')) throw new Error('The native splash logo source is invalid.');
 
