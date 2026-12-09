@@ -53,14 +53,15 @@ jobs:
         run: |
           node --check scripts/bump-version.mjs
           node --check scripts/install-native-updater.mjs
+          node --check scripts/configure-android-splash.mjs
           python3 -m py_compile scripts/configure-android-signing.py
           TEMP_DIR="$(mktemp -d)"
           trap 'rm -rf "$TEMP_DIR"' EXIT
           mkdir -p "$TEMP_DIR/scripts"
           cp package.json version.json index.html sw.js README.md capacitor.config.ts "$TEMP_DIR/"
           mkdir -p "$TEMP_DIR/assets"
-          cp assets/logo.svg "$TEMP_DIR/assets/"
-          cp scripts/bump-version.mjs scripts/check-release-version.mjs "$TEMP_DIR/scripts/"
+          cp assets/logo.svg assets/splash.svg assets/splash-dark.svg "$TEMP_DIR/assets/"
+          cp scripts/bump-version.mjs scripts/check-release-version.mjs scripts/configure-android-splash.mjs "$TEMP_DIR/scripts/"
           (
             cd "$TEMP_DIR"
             node scripts/bump-version.mjs 99.0.0
@@ -85,6 +86,8 @@ jobs:
         run: node scripts/install-native-updater.mjs
       - name: Sync Capacitor
         run: npx cap sync android
+      - name: Configure seamless Android splash handoff
+        run: node scripts/configure-android-splash.mjs
       - name: Build debug APK
         run: cd android && ./gradlew --no-daemon assembleDebug
       - name: Verify preview build marker

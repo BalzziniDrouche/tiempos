@@ -1,9 +1,9 @@
 {
     "app": "Tiempos",
-    "version": "3.14.4",
+    "version": "3.14.5",
     "releaseUrl": "https://github.com/BalzziniDrouche/tiempos/releases/latest",
     "updatePolicy": "user-confirmed",
-    "androidApkUrl": "https://github.com/BalzziniDrouche/tiempos/releases/download/v3.14.4/Tiempos-Android.apk",
+    "androidApkUrl": "https://github.com/BalzziniDrouche/tiempos/releases/download/v3.14.5/Tiempos-Android.apk",
     "iosInstallUrl": "",
     "webAppUrl": "https://balzzinidrouche.github.io/tiempos/",
     "nativeUpdater": true,
@@ -11,6 +11,6 @@
         "verbs": 571,
         "vocabularyEntries": 464
     },
-    "startupExperience": "synchronized-native-splash",
-    "nativeSplashVersion": 2
+    "startupExperience": "two-second-gradient-logo-reveal",
+    "nativeSplashVersion": 3
 }

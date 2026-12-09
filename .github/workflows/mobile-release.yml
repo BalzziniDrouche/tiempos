@@ -66,6 +66,7 @@ jobs:
           node scripts/check-vocabulary.mjs
           node scripts/check-search-morphology.mjs
           node scripts/check-verbs.mjs
+          node --check scripts/configure-android-splash.mjs
       - name: Reject already published versions
         env:
           GH_TOKEN: ${{ github.token }}
@@ -97,6 +98,8 @@ jobs:
         run: node scripts/install-native-updater.mjs
       - name: Sync Capacitor
         run: npx cap sync android
+      - name: Configure seamless Android splash handoff
+        run: node scripts/configure-android-splash.mjs
       - name: Decode and verify Android signing key
         shell: bash
         run: |
