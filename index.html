@@ -8102,7 +8102,7 @@ if(act==='search-word'){globalSearchQuery='';searchResultsPinned=false;searchExp
 if(act==='search-clear'){globalSearchQuery='';searchResultsPinned=false;searchExpandedKeys.clear();const inp=$('#global-search'),res=$('#global-search-results');if(inp)inp.value='';if(res){res.innerHTML=searchResultsHTML('');res.hidden=true;}const clear=$('.search-clear');if(clear)clear.hidden=true;syncSearchCompact();return;}
 if(act==='search-suggest'){globalSearchQuery=b.dataset.query||'';render();const inp=$('#global-search');if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}return;}
 if(act==='ref-cat'){refCat=b.dataset.id||'all';const filters=$('#ref-filters'),results=$('#ref-results');if(filters)filters.innerHTML=referenceFilters();if(results)results.innerHTML=referenceResults();return;}
-if(act==='ref-tense'){refTense=b.dataset.id||'presente';if(!updateReferenceTenseSelection(b))render();return;} if(act==='ref-verb'){refVerb=b.dataset.id;refTense='presente';refQuery='';openHub('reference');return;}
+if(act==='ref-tense'){refTense=b.dataset.id||'presente';updateReferenceTenseSelection(b);return;} if(act==='ref-verb'){refVerb=b.dataset.id;refTense='presente';refQuery='';openHub('reference');return;}
 if(act==='jump'){const el=document.getElementById(b.dataset.id);if(el){if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({behavior:motionOK()?'smooth':'auto',block:'start'});}return;}
 if(act==='hub-page'){if(A||hubPage!==b.dataset.id)openHub(b.dataset.id);return;}
 if(act==='hub-back'){openHub(settingsReturnPage||learningPage);return;}
