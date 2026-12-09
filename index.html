@@ -7409,6 +7409,8 @@ function addRussianMorphCandidates(word,out){
  RU_PREFIXES.forEach(prefix=>{if(word.startsWith(prefix)&&word.length-prefix.length>=4)roots.add(word.slice(prefix.length));});
  roots.forEach(root=>{
   out.add(root);
+  const caseEndings=['ами','ями','ах','ях','ов','ев','ей','ом','ем','ой','ою','ы','и','а','я','у','ю','е'];
+  for(const ending of caseEndings){if(root.endsWith(ending)&&root.length-ending.length>=3){const stem=root.slice(0,-ending.length);out.add(stem);out.add(stem+'а');out.add(stem+'я');}}
   const reflexive=root.replace(/(?:ться|тись|ся|сь)$/,'');
   if(reflexive!==root&&reflexive.length>=3){out.add(reflexive+'ть');if(reflexive.endsWith('и'))out.add(reflexive.slice(0,-1)+'ить');}
   const rules=[['илась','ить'],['ились','ить'],['илось','ить'],['ился','ить'],['ила','ить'],['ило','ить'],['или','ить'],['ил','ить'],['ала','ать'],['ало','ать'],['али','ать'],['ал','ать'],['яла','ять'],['яло','ять'],['яли','ять'],['ял','ять'],['ела','еть'],['ело','еть'],['ели','еть'],['ел','еть'],['аешь','ть'],['ает','ть'],['аем','ть'],['аете','ть'],['ают','ть'],['яешь','ть'],['яет','ть'],['яем','ть'],['яете','ть'],['яют','ть'],['уешь','овать'],['ует','овать'],['уем','овать'],['уют','овать'],['ешь',''],['ете',''],['ишь',''],['ите',''],['ит',''],['ят',''],['ют',''],['ут',''],['им',''],['ем',''],['у',''],['ю',''],['ла',''],['ло',''],['ли',''],['л','']];
