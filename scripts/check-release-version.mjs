@@ -35,6 +35,9 @@ if (manifest.androidApkUrl !== expectedApkUrl) {
 if (!swCacheVersion || !swCacheVersion.startsWith('v' + expected + '-')) {
   throw new Error('Service Worker cache version must start with v' + expected + '- to prevent stale app assets.');
 }
+if (!sw.includes("'verbs-extra.js'")) {
+  throw new Error('Service Worker must precache verbs-extra.js for offline verb lookup.');
+}
 if (manifest.updatePolicy !== 'user-confirmed') {
   throw new Error('updatePolicy must remain user-confirmed.');
 }
