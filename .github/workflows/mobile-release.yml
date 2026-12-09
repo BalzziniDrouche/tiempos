@@ -60,6 +60,10 @@ jobs:
           echo "RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
       - name: Validate release version and exact APK URL
         run: node scripts/check-release-version.mjs
+      - name: Validate app source and bilingual vocabulary
+        run: |
+          node scripts/check-web-syntax.mjs
+          node scripts/check-vocabulary.mjs
       - name: Reject already published versions
         env:
           GH_TOKEN: ${{ github.token }}

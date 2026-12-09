@@ -11,6 +11,8 @@ const html = await readFile('index.html', 'utf8');
 const sw = await readFile('sw.js', 'utf8');
 const match = html.match(/<meta\s+name=["']app-version["']\s+content=["']([^"']+)["']/i);
 const appVersion = match?.[1];
+const fallbackMatch = html.match(/const TIEMPOS_APP_VERSION=\(document\.querySelector\('meta\[name="app-version"\]'\)\|\|\{\}\)\.content\|\|'([^']+)'/);
+const fallbackVersion = fallbackMatch?.[1];
 const cacheMatch = sw.match(/const V = PREFIX \+ ['"]([^'"]+)['"]/);
 const swCacheVersion = cacheMatch?.[1];
 const expectedApkUrl = `https://github.com/BalzziniDrouche/tiempos/releases/download/v${expected}/Tiempos-Android.apk`;
@@ -19,7 +21,8 @@ const versions = {
   input: expected,
   package: pkg.version,
   manifest: manifest.version,
-  html: appVersion
+  html: appVersion,
+  fallback: fallbackVersion
 };
 const mismatches = Object.entries(versions).filter(([key, value]) => value !== expected);
 if (mismatches.length) {

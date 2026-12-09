@@ -25,6 +25,10 @@ const metaPattern = /(<meta\s+name=["']app-version["']\s+content=["'])[^"']+(["'
 if (!metaPattern.test(html)) throw new Error('Could not find the app-version meta tag.');
 html = html.replace(metaPattern, '$1' + nextVersion + '$2');
 
+const fallbackPattern = /(const TIEMPOS_APP_VERSION=\(document\.querySelector\('meta\[name="app-version"\]'\)\|\|\{\}\)\.content\|\|')[^']+(';)/;
+if (!fallbackPattern.test(html)) throw new Error('Could not find the TIEMPOS_APP_VERSION fallback.');
+html = html.replace(fallbackPattern, '$1' + nextVersion + '$2');
+
 const cachePattern = /(const V = PREFIX \+ ['"])v(\d+\.\d+\.\d+)-([^'"]+)(['"];)/;
 const cacheMatch = sw.match(cachePattern);
 if (!cacheMatch) throw new Error('Could not find a versioned Service Worker cache key.');

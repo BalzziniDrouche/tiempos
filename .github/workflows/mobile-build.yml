@@ -39,6 +39,8 @@ jobs:
           node scripts/check-release-version.mjs
       - name: Check embedded JavaScript syntax
         run: node scripts/check-web-syntax.mjs
+      - name: Validate Russian-English vocabulary
+        run: node scripts/check-vocabulary.mjs
       - name: Check release tooling and version bump
         shell: bash
         run: |

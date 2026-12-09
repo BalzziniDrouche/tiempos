@@ -1,6 +1,6 @@
 {
   "name": "tiempos",
-  "version": "3.11.1",
+  "version": "3.11.2",
   "private": true,
   "type": "module",
   "description": "Tiempos Spanish grammar and vocabulary learning app",
@@ -9,7 +9,8 @@
     "cap:sync": "npm run build:web && cap sync",
     "cap:android": "npm run cap:sync && cap open android",
     "cap:ios": "npm run cap:sync && cap open ios",
-    "native:updater": "node scripts/install-native-updater.mjs"
+    "native:updater": "node scripts/install-native-updater.mjs",
+    "check:vocabulary": "node scripts/check-vocabulary.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.0.0",

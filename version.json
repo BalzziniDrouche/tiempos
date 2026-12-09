@@ -1,9 +1,9 @@
 {
   "app": "Tiempos",
-  "version": "3.11.1",
+  "version": "3.11.2",
   "releaseUrl": "https://github.com/BalzziniDrouche/tiempos/releases/latest",
   "updatePolicy": "user-confirmed",
-  "androidApkUrl": "https://github.com/BalzziniDrouche/tiempos/releases/download/v3.11.1/Tiempos-Android.apk",
+  "androidApkUrl": "https://github.com/BalzziniDrouche/tiempos/releases/download/v3.11.2/Tiempos-Android.apk",
   "iosInstallUrl": "",
   "webAppUrl": "https://balzzinidrouche.github.io/tiempos/",
   "nativeUpdater": true
