@@ -8095,7 +8095,7 @@ const b = e.target.closest('[data-act]');
 if (!b) return;
 const act = b.getAttribute('data-act'), mode = b.getAttribute('data-mode') || currentMode();
 if (act === 'open') { openTense(b.getAttribute('data-id'), b.getAttribute('data-tab')); return; }
-if(act==='search-expand'){const key=b.dataset.key,card=b.closest('.search-card'),details=card&&card.querySelector('.search-card-details');if(!key||!details)return;const expanded=!searchExpandedKeys.has(key);if(expanded){searchExpandedKeys.add(key);searchResultsPinned=true;}else searchExpandedKeys.delete(key);details.hidden=!expanded;card.classList.toggle('is-expanded',expanded);b.setAttribute('aria-expanded',expanded?'true':'false');syncSearchCompact();return;}
+if(act==='search-expand'){const key=b.dataset.key,card=b.closest('.search-card'),details=card&&card.querySelector('.search-card-details');if(!key||!details)return;const expanded=!searchExpandedKeys.has(key);if(expanded){searchExpandedKeys.add(key);searchResultsPinned=true;setNavOpen(false);}else searchExpandedKeys.delete(key);details.hidden=!expanded;card.classList.toggle('is-expanded',expanded);b.setAttribute('aria-expanded',expanded?'true':'false');syncSearchCompact();return;}
 if(act==='search-tense'){globalSearchQuery='';searchResultsPinned=false;searchExpandedKeys.clear();learningPage='search';openTense(b.dataset.id,'theory');return;}
 if(act==='search-verb'){refVerb=b.dataset.id;refQuery='';refTense='presente';globalSearchQuery='';searchResultsPinned=false;searchExpandedKeys.clear();openHub('reference');return;}
 if(act==='search-word'){globalSearchQuery='';searchResultsPinned=false;searchExpandedKeys.clear();vocabQuery=b.dataset.id;vocabTopic='all';vocabLevel='all';openHub('vocabulary');return;}
