@@ -7443,11 +7443,11 @@ function addSpanishMorphCandidates(word,out){
 function addEnglishMorphCandidates(word,out){
  if(!/^[a-z]+$/.test(word)||word.length<4)return;
  const irregular=ENGLISH_IRREGULAR_SEARCH[word];if(irregular)irregular.forEach(x=>out.add(x));
- if(word.endsWith('ies')&&word.length>5)out.add(word.slice(0,-3)+'y');
- if(word.endsWith('ing')&&word.length>6){let stem=word.slice(0,-3);out.add(stem);if(/([b-df-hj-np-tv-z])\1$/.test(stem))out.add(stem.slice(0,-1));out.add(stem+'e');}
- if(word.endsWith('ed')&&word.length>5){let stem=word.slice(0,-2);out.add(stem);if(/([b-df-hj-np-tv-z])\1$/.test(stem))out.add(stem.slice(0,-1));out.add(stem+'e');}
- if(word.endsWith('es')&&word.length>5)out.add(word.slice(0,-2));
- if(word.endsWith('s')&&word.length>4)out.add(word.slice(0,-1));
+ if(word.endsWith('ies')&&word.length>=5)out.add(word.slice(0,-3)+'y');
+ if(word.endsWith('ing')&&word.length>=6){let stem=word.slice(0,-3);out.add(stem);if(/([b-df-hj-np-tv-z])\1$/.test(stem))out.add(stem.slice(0,-1));out.add(stem+'e');}
+ if(word.endsWith('ed')&&word.length>=5){let stem=word.slice(0,-2);out.add(stem);if(/([b-df-hj-np-tv-z])\1$/.test(stem))out.add(stem.slice(0,-1));out.add(stem+'e');}
+ if(word.endsWith('es')&&word.length>=5)out.add(word.slice(0,-2));
+ if(word.endsWith('s')&&word.length>=4)out.add(word.slice(0,-1));
 }
 function searchKeyVariants(value){
  const q=searchKey(value).trim();if(!q)return [];
