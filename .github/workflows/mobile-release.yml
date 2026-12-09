@@ -64,6 +64,8 @@ jobs:
         run: |
           node scripts/check-web-syntax.mjs
           node scripts/check-vocabulary.mjs
+          node scripts/check-search-morphology.mjs
+          node scripts/check-verbs.mjs
       - name: Reject already published versions
         env:
           GH_TOKEN: ${{ github.token }}
