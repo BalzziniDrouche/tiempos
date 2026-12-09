@@ -6,5 +6,9 @@
     "androidApkUrl": "https://github.com/BalzziniDrouche/tiempos/releases/download/v3.14.1/Tiempos-Android.apk",
     "iosInstallUrl": "",
     "webAppUrl": "https://balzzinidrouche.github.io/tiempos/",
-    "nativeUpdater": true
+    "nativeUpdater": true,
+    "dictionaryStats": {
+        "verbs": 571,
+        "vocabularyEntries": 464
+    }
 }
