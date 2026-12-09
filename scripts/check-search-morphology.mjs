@@ -16,6 +16,8 @@ const tests = [
   { fields: ['amar: любить'], query: 'полюбить', label: 'Russian prefix + infinitive' },
   { fields: ['amar: любить'], query: 'полюбила', label: 'Russian prefix + past form' },
   { fields: ['amar: любить'], query: 'люблю', label: 'Russian present-tense form' },
+  { fields: ['книга'], query: 'книгами', label: 'Russian instrumental plural' },
+  { fields: ['дом'], query: 'домами', label: 'Russian instrumental plural' },
   { fields: ['hablar'], query: 'hablando', label: 'Spanish gerund' },
   { fields: ['comer'], query: 'comiendo', label: 'Spanish -iendo gerund' },
   { fields: ['hablar'], query: 'hablé', label: 'Spanish accented preterite' },
