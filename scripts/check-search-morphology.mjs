@@ -27,6 +27,8 @@ const tests = [
   { fields: ['querer'], query: 'quisieron', label: 'Spanish irregular preterite plural' },
   { fields: ['la casa'], query: 'casas', label: 'Spanish plural noun' },
   { fields: ['love'], query: 'loved', label: 'English past form' },
+  { fields: ['love'], query: 'loving', label: 'English gerund' },
+  { fields: ['run'], query: 'running', label: 'English doubled consonant' },
   { fields: ['study'], query: 'studies', label: 'English spelling change' }
 ];
 
