@@ -7427,7 +7427,7 @@ function addRussianMorphCandidates(word,out){
  });
 }
 function addSpanishMorphCandidates(word,out){
- if(!/^[a-zñ]+$/.test(word)||word.length<4)return;
+ if(!/^[a-zñ]+$/.test(word)||word.length<3)return;
  const irregular=SPANISH_IRREGULAR_SEARCH[word];if(irregular)irregular.forEach(x=>out.add(x));
  ['re','des','pre','sobre','sub'].forEach(prefix=>{if(word.startsWith(prefix)&&word.length-prefix.length>=4)out.add(word.slice(prefix.length));});
  if(word.endsWith('ces')&&word.length>5)out.add(word.slice(0,-3)+'z');
