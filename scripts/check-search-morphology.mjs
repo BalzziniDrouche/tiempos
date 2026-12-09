@@ -2,6 +2,12 @@ import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 
 const html = await readFile('index.html', 'utf8');
+const verbExtra = await readFile('verbs-extra.js', 'utf8');
+const aliasMarker = 'window.TIEMPOS_EXTRA_SPANISH_IRREGULAR_SEARCH = ';
+const aliasStart = verbExtra.indexOf(aliasMarker);
+const aliasEnd = verbExtra.indexOf(';\n', aliasStart + aliasMarker.length);
+if (aliasStart < 0 || aliasEnd < 0) throw new Error('Could not read additional Spanish verb aliases.');
+const extraAliases = JSON.parse(verbExtra.slice(aliasStart + aliasMarker.length, aliasEnd));
 const keyStart = html.indexOf('const SEARCH_KEY_CACHE=new Map();');
 const keyEnd = html.indexOf('\nfunction searchHTML()', keyStart);
 const helperStart = html.indexOf('const EN_KEYS=', keyEnd);
@@ -25,6 +31,14 @@ const tests = [
   { fields: ['tener'], query: 'tengo', label: 'Spanish irregular present form' },
   { fields: ['ser'], query: 'fue', label: 'Spanish irregular preterite' },
   { fields: ['querer'], query: 'quisieron', label: 'Spanish irregular preterite plural' },
+  { fields: ['doler'], query: 'duelo', label: 'Added verb: irregular present stem change' },
+  { fields: ['costar'], query: 'cuesta', label: 'Added verb: irregular present stem change' },
+  { fields: ['hervir'], query: 'hiervo', label: 'Added verb: e-to-ie present form' },
+  { fields: ['bendecir'], query: 'bendigo', label: 'Added verb: irregular yo form' },
+  { fields: ['reunirse'], query: 'reúno', label: 'Added verb: accented irregular form' },
+  { fields: ['prohibir'], query: 'prohíbo', label: 'Added verb: accented yo form' },
+  { fields: ['desenvolverse'], query: 'desenvuelvo', label: 'Added reflexive stem-changing verb' },
+  { fields: ['acostumbrarse'], query: 'acostumbro', label: 'Added reflexive verb' },
   { fields: ['la casa'], query: 'casas', label: 'Spanish plural noun' },
   { fields: ['love'], query: 'loved', label: 'English past form' },
   { fields: ['love'], query: 'loving', label: 'English gerund' },
@@ -32,7 +46,7 @@ const tests = [
   { fields: ['study'], query: 'studies', label: 'English spelling change' }
 ];
 
-const context = {};
+const context = { window: { TIEMPOS_EXTRA_SPANISH_IRREGULAR_SEARCH: extraAliases } };
 runInNewContext(helpers + '\n' + tests.map((test, index) =>
   'if (!searchFieldsMatch(' + JSON.stringify(test.fields) + ', ' + JSON.stringify(test.query) +
   ')) throw new Error(' + JSON.stringify('Search morphology failed: ' + test.label) + ');'
