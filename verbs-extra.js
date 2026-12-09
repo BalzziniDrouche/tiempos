@@ -918,7 +918,10 @@ window.TIEMPOS_EXTRA_VERBS = [
   {
     "inf": "desenvolverse",
     "ru": "справляться; ориентироваться",
-    "cat": "refl"
+    "cat": "refl",
+    "yo": "desenvuelvo",
+    "el": "desenvuelve",
+    "nos": "desenvolv"
   },
   {
     "inf": "costar",
@@ -1115,6 +1118,14 @@ window.TIEMPOS_EXTRA_VERBS = [
     "yo": "gradúo",
     "el": "gradúa",
     "nos": "gradu"
+  },
+  {
+    "inf": "reunirse",
+    "ru": "встречаться; собираться вместе",
+    "cat": "refl",
+    "yo": "reúno",
+    "el": "reúne",
+    "nos": "reun"
   }
 ];
 window.TIEMPOS_EXTRA_VERB_EN = {
@@ -1325,7 +1336,8 @@ window.TIEMPOS_EXTRA_VERB_EN = {
   "reunir": "gather, bring together",
   "prohibir": "prohibit",
   "enfriar": "cool",
-  "graduarse": "graduate"
+  "graduarse": "graduate",
+  "reunirse": "meet up; get together"
 };
 window.TIEMPOS_EXTRA_SPANISH_IRREGULAR_SEARCH = {
   "duelo": [
@@ -1341,9 +1353,6 @@ window.TIEMPOS_EXTRA_SPANISH_IRREGULAR_SEARCH = {
     "doler"
   ],
   "duelen": [
-    "doler"
-  ],
-  "dolió": [
     "doler"
   ],
   "dolio": [
@@ -1376,9 +1385,6 @@ window.TIEMPOS_EXTRA_SPANISH_IRREGULAR_SEARCH = {
   "hierven": [
     "hervir"
   ],
-  "hirvió": [
-    "hervir"
-  ],
   "hirvio": [
     "hervir"
   ],
@@ -1395,9 +1401,6 @@ window.TIEMPOS_EXTRA_SPANISH_IRREGULAR_SEARCH = {
     "adquirir"
   ],
   "adquieren": [
-    "adquirir"
-  ],
-  "adquirió": [
     "adquirir"
   ],
   "adquirio": [
@@ -1424,9 +1427,6 @@ window.TIEMPOS_EXTRA_SPANISH_IRREGULAR_SEARCH = {
   "llueven": [
     "llover"
   ],
-  "llovió": [
-    "llover"
-  ],
   "llovio": [
     "llover"
   ],
@@ -1434,9 +1434,6 @@ window.TIEMPOS_EXTRA_SPANISH_IRREGULAR_SEARCH = {
     "nevar"
   ],
   "nievan": [
-    "nevar"
-  ],
-  "nevó": [
     "nevar"
   ],
   "nevo": [
@@ -1610,9 +1607,6 @@ window.TIEMPOS_EXTRA_SPANISH_IRREGULAR_SEARCH = {
   "recaen": [
     "recaer"
   ],
-  "recayó": [
-    "recaer"
-  ],
   "recayo": [
     "recaer"
   ],
@@ -1632,48 +1626,39 @@ window.TIEMPOS_EXTRA_SPANISH_IRREGULAR_SEARCH = {
     "descomponer"
   ],
   "reuno": [
+    "reunirse",
     "reunir"
   ],
-  "reúno": [
-    "reunir"
+  "reunes": [
+    "reunir",
+    "reunirse"
   ],
-  "reúnes": [
-    "reunir"
+  "reune": [
+    "reunir",
+    "reunirse"
   ],
-  "reúne": [
-    "reunir"
-  ],
-  "prohíbo": [
+  "prohibo": [
     "prohibir"
   ],
   "prohibe": [
     "prohibir"
   ],
-  "prohíbe": [
-    "prohibir"
-  ],
-  "enfrío": [
-    "enfriar"
-  ],
   "enfrio": [
     "enfriar"
   ],
-  "enfrías": [
+  "enfrias": [
     "enfriar"
   ],
-  "enfría": [
+  "enfria": [
     "enfriar"
-  ],
-  "gradúo": [
-    "graduarse"
   ],
   "graduo": [
     "graduarse"
   ],
-  "gradúas": [
+  "graduas": [
     "graduarse"
   ],
-  "gradúa": [
+  "gradua": [
     "graduarse"
   ],
   "acostumbro": [
@@ -1831,5 +1816,41 @@ window.TIEMPOS_EXTRA_SPANISH_IRREGULAR_SEARCH = {
   ],
   "separa": [
     "separarse"
+  ],
+  "reunimos": [
+    "reunirse"
+  ],
+  "reunen": [
+    "reunirse"
+  ],
+  "desenvuelvo": [
+    "desenvolverse"
+  ],
+  "desenvuelves": [
+    "desenvolverse"
+  ],
+  "desenvuelve": [
+    "desenvolverse"
+  ],
+  "desenvuelven": [
+    "desenvolverse"
+  ],
+  "prohibes": [
+    "prohibir"
+  ],
+  "prohibimos": [
+    "prohibir"
+  ],
+  "prohiben": [
+    "prohibir"
+  ],
+  "enfriamos": [
+    "enfriar"
+  ],
+  "enfrian": [
+    "enfriar"
+  ],
+  "graduamos": [
+    "graduarse"
   ]
 };
