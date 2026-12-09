@@ -6,6 +6,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'www');
 const assets = [
   'index.html',
+  'vocabulary-extra.js',
   'manifest.webmanifest',
   'sw.js',
   'version.json',
