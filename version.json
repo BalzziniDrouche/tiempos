@@ -11,5 +11,6 @@
         "verbs": 571,
         "vocabularyEntries": 464
     },
-    "startupExperience": "synchronized-native-splash"
+    "startupExperience": "synchronized-native-splash",
+    "nativeSplashVersion": 1
 }
