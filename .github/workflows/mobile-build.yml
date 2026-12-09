@@ -43,6 +43,7 @@ jobs:
         shell: bash
         run: |
           node --check scripts/bump-version.mjs
+          node --check scripts/install-native-updater.mjs
           python3 -m py_compile scripts/configure-android-signing.py
           TEMP_DIR="$(mktemp -d)"
           trap 'rm -rf "$TEMP_DIR"' EXIT
@@ -67,6 +68,8 @@ jobs:
         run: npm run build:web
       - name: Create Android project
         run: npx cap add android
+      - name: Install native APK updater
+        run: node scripts/install-native-updater.mjs
       - name: Sync Capacitor
         run: npx cap sync android
       - name: Build debug APK

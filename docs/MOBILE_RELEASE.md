@@ -84,3 +84,8 @@ After Apple processes the build, create a TestFlight public link (or use the App
 - Monitor production builds at https://github.com/BalzziniDrouche/tiempos/actions/workflows/mobile-release.yml. The release workflow deliberately fails rather than publishing an unsigned or incorrectly versioned APK when signing secrets are absent.
 
 Never store signing keys, passwords, certificates or API private keys in repository files or commit history. Use GitHub Actions secrets only.
+
+
+## Native in-app Android updater
+
+The Android project build installs `TiemposUpdaterPlugin`. It downloads the signed APK with Android DownloadManager into the public Downloads folder and opens the Android package installer. Android still requires the user to confirm installation and may request the per-app unknown-sources permission. A preview-to-production signature switch saves the APK to Downloads without trying to install over the differently signed preview. iOS updates remain distributed through TestFlight/App Store.

@@ -85,6 +85,8 @@ jobs:
         run: npm run build:web
       - name: Create Android project
         run: npx cap add android
+      - name: Install native APK updater
+        run: node scripts/install-native-updater.mjs
       - name: Sync Capacitor
         run: npx cap sync android
       - name: Decode and verify Android signing key
