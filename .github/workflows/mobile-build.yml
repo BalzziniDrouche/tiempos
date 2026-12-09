@@ -57,7 +57,9 @@ jobs:
           TEMP_DIR="$(mktemp -d)"
           trap 'rm -rf "$TEMP_DIR"' EXIT
           mkdir -p "$TEMP_DIR/scripts"
-          cp package.json version.json index.html sw.js README.md "$TEMP_DIR/"
+          cp package.json version.json index.html sw.js README.md capacitor.config.ts "$TEMP_DIR/"
+          mkdir -p "$TEMP_DIR/assets"
+          cp assets/logo.svg "$TEMP_DIR/assets/"
           cp scripts/bump-version.mjs scripts/check-release-version.mjs "$TEMP_DIR/scripts/"
           (
             cd "$TEMP_DIR"
