@@ -1,3 +1,4 @@
+/// <reference types="@capacitor/splash-screen" />
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
@@ -6,6 +7,17 @@ const config: CapacitorConfig = {
   webDir: 'www',
   server: {
     androidScheme: 'https'
+  },
+  plugins: {
+    SplashScreen: {
+      launchShowDuration: 7500,
+      launchAutoHide: true,
+      launchFadeOutDuration: 360,
+      backgroundColor: '#13203b',
+      androidSplashResourceName: 'splash',
+      androidScaleType: 'CENTER_INSIDE',
+      showSpinner: false
+    }
   }
 };
 

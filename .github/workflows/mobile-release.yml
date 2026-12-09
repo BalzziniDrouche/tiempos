@@ -91,6 +91,8 @@ jobs:
         run: npm run build:web
       - name: Create Android project
         run: npx cap add android
+      - name: Generate Android app icon and splash assets
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#13203b' --iconBackgroundColorDark '#13203b' --splashBackgroundColor '#13203b' --splashBackgroundColorDark '#13203b' --logoSplashScale 0.28
       - name: Install native APK updater
         run: node scripts/install-native-updater.mjs
       - name: Sync Capacitor
@@ -189,6 +191,8 @@ jobs:
         run: npm run build:web
       - name: Create iOS project
         run: npx cap add ios
+      - name: Generate iOS app icon and splash assets
+        run: npx capacitor-assets generate --ios --iconBackgroundColor '#13203b' --iconBackgroundColorDark '#13203b' --splashBackgroundColor '#13203b' --splashBackgroundColorDark '#13203b' --logoSplashScale 0.28
       - name: Sync Capacitor
         run: npx cap sync ios
       - name: Import Apple Distribution certificate
