@@ -18,7 +18,7 @@ function readWindowLiteral(source, name) {
   const declaration = source.indexOf(marker);
   if (declaration < 0) throw new Error('Missing window.' + name + ' assignment.');
   const start = declaration + marker.length;
-  const end = source.indexOf(';', start);
+  const end = source.lastIndexOf(';');
   if (end < 0) throw new Error('Could not find the end of window.' + name + '.');
   return JSON.parse(source.slice(start, end));
 }
