@@ -7,6 +7,7 @@ const output = path.join(root, 'www');
 const assets = [
   'index.html',
   'vocabulary-extra.js',
+  'verbs-extra.js',
   'manifest.webmanifest',
   'sw.js',
   'version.json',
