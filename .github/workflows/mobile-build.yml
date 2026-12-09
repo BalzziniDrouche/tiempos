@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - "index.html"
+      - "vocabulary-extra.js"
       - "version.json"
       - "package.json"
       - "capacitor.config.ts"
@@ -41,6 +42,8 @@ jobs:
         run: node scripts/check-web-syntax.mjs
       - name: Validate Russian-English vocabulary
         run: node scripts/check-vocabulary.mjs
+      - name: Check multilingual search morphology
+        run: node scripts/check-search-morphology.mjs
       - name: Check release tooling and version bump
         shell: bash
         run: |
