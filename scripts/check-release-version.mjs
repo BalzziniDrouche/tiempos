@@ -38,7 +38,7 @@ if (!splash.includes('#13203b') || !splashDark.includes('#13203b')) throw new Er
 if (!androidSplashScript.includes('windowSplashScreenAnimatedIcon') || !androidSplashScript.includes('tiempos_splash_transparent')) {
   throw new Error('Android 12 must defer the logo reveal to the animated web splash.');
 }
-if (!/render\(\);\s*if\s*\(loaded\.error\)[\s\S]{0,220}?finishTiemposStartup/.test(html)) {
+if (!/render\(\);\s*(?:initNativeBackButton\(\);\s*)?if\s*\(loaded\.error\)[\s\S]{0,220}?finishTiemposStartup/.test(html)) {
   throw new Error('The startup splash must remain visible until the first application render completes.');
 }
 if (!logo.includes('width="1024"') || !logo.includes('fill="#fff"')) throw new Error('The native splash logo source is invalid.');

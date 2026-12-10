@@ -8,7 +8,7 @@ const checks=[
  [html.includes("app.addListener('backButton',handleNativeBackButton)")&&html.includes('app.exitApp()'),'Native back-button handling is missing.'],
  [html.includes('data-act="verb-type-open"')&&html.includes('function openVerbTypeSheet()')&&html.includes('data-act="verb-type-select"'),'In-app verb-type picker is missing.'],
  [practice.includes('data-act="practice-settings"')&&practice.includes('data-act="start"')&&!practice.includes('<details class="more"'),'Practice settings must open in a popup beside the start button.'],
- [html.includes('backdrop-filter:none!important;-webkit-backdrop-filter:none!important;')&&html.includes('.bottom-tab[aria-current="page"]{\n border-color:color-mix'),'Bottom navigation buttons must use stable non-blurred glass surfaces.'],
+ [html.includes('backdrop-filter:none!important;-webkit-backdrop-filter:none!important;')&&html.includes('.bottom-tab[aria-current="page"]{border-color:color-mix'),'Bottom navigation buttons must use stable non-blurred glass surfaces.'],
  [pkg.dependencies?.['@capacitor/app']?.startsWith('^9.')&&config.includes('disableBackButtonHandler: false'),'Capacitor App plugin must be installed with its native back handler enabled.']
 ];
 const failed=checks.filter(([ok])=>!ok);if(failed.length)throw new Error(failed.map(([,message])=>message).join('\n'));

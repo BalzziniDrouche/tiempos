@@ -13,5 +13,5 @@
     },
     "startupExperience": "two-second-gradient-logo-reveal",
     "nativeSplashVersion": 3,
-    "backNavigation": "native-back-to-menu"
+    "backNavigation": "native-back-to-menu-with-root-exit"
 }
