@@ -14,5 +14,6 @@
     "startupExperience": "two-second-gradient-logo-reveal",
     "nativeSplashVersion": 3,
     "backNavigation": "native-back-to-menu-with-root-exit",
-    "uiPolish": "inertial-search-stable-navigation-tense-swipes-training"
+    "uiPolish": "inertial-search-stable-navigation-tense-swipes-training",
+    "releaseNotes": "3.14.8: inertial search motion, stable navigation texture, smoother tense swipes and refined practice controls."
 }
