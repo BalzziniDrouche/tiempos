@@ -12,7 +12,7 @@ const checks=[
  [html.includes('@media(max-width:720px){#tabs.tabs{position:fixed;left:0;right:0;bottom:0;z-index:15}}'),'Tense tabs must remain fixed to the bottom on mobile.'],
  [html.includes('body.hubmode.search-home .search-page,')&&html.includes('body.hubmode.search-home .search-hero-brand{transition:none!important}'),'Search container transitions must not compete with the FLIP animation.'],
  [pkg.dependencies?.['@capacitor/app']?.startsWith('^9.')&&config.includes('disableBackButtonHandler: false'),'Capacitor App plugin must be installed with its native back handler enabled.']
-];
  [html.includes("duration:320,easing:'cubic-bezier(.16,1,.3,1)'")&&html.includes('pendingScreenDirection=dx<0?1:-1;setTab(order[nextIndex])'),'Directional tense-tab transitions and swipe support are missing.'],
+];
 const failed=checks.filter(([ok])=>!ok);if(failed.length)throw new Error(failed.map(([,message])=>message).join('\n'));
 console.log('Tiempos UI interaction checks passed ('+checks.length+').');
