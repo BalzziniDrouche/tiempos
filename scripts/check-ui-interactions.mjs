@@ -9,6 +9,8 @@ const checks=[
  [html.includes('data-act="verb-type-open"')&&html.includes('function openVerbTypeSheet()')&&html.includes('data-act="verb-type-select"'),'In-app verb-type picker is missing.'],
  [practice.includes('data-act="practice-settings"')&&practice.includes('data-act="start"')&&!practice.includes('<details class="more"'),'Practice settings must open in a popup beside the start button.'],
  [html.includes('backdrop-filter:none!important;-webkit-backdrop-filter:none!important;')&&html.includes('.bottom-tab[aria-current="page"]{border-color:color-mix'),'Bottom navigation buttons must use stable non-blurred glass surfaces.'],
+ [html.includes('@media(max-width:720px){#tabs.tabs{position:fixed;left:0;right:0;bottom:0;z-index:15}}'),'Tense tabs must remain fixed to the bottom on mobile.'],
+ [html.includes('body.hubmode.search-home .search-page,')&&html.includes('body.hubmode.search-home .search-hero-brand{transition:none!important}'),'Search container transitions must not compete with the FLIP animation.'],
  [pkg.dependencies?.['@capacitor/app']?.startsWith('^9.')&&config.includes('disableBackButtonHandler: false'),'Capacitor App plugin must be installed with its native back handler enabled.']
 ];
 const failed=checks.filter(([ok])=>!ok);if(failed.length)throw new Error(failed.map(([,message])=>message).join('\n'));
