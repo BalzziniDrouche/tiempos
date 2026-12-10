@@ -1,9 +1,9 @@
 {
   "app": "Tiempos",
-  "version": "3.14.9",
+  "version": "3.14.10",
   "releaseUrl": "https://github.com/BalzziniDrouche/tiempos/releases/latest",
   "updatePolicy": "user-confirmed",
-  "androidApkUrl": "https://github.com/BalzziniDrouche/tiempos/releases/download/v3.14.9/Tiempos-Android.apk",
+  "androidApkUrl": "https://github.com/BalzziniDrouche/tiempos/releases/download/v3.14.10/Tiempos-Android.apk",
   "iosInstallUrl": "",
   "webAppUrl": "https://balzzinidrouche.github.io/tiempos/",
   "nativeUpdater": true,
@@ -14,6 +14,6 @@
   "startupExperience": "two-second-gradient-logo-reveal",
   "nativeSplashVersion": 3,
   "backNavigation": "native-back-to-menu-with-root-exit",
-  "uiPolish": "compact-tense-tabs-restored-conjugator-responsive-swipes-full-nav-hide",
-  "releaseNotes": "3.14.9: fully hidden main navigation, compact tense tabs, restored conjugation controls and more responsive swipes."
+  "uiPolish": "compact-tense-tabs-restored-conjugator-responsive-swipes-full-nav-exit-fade-after-slide",
+  "releaseNotes": "3.14.10: bottom navigation remains visible while sliding fully below the viewport and fades only at the end; fast keyboard/search collapse is preserved; conjugator change handlers are regression-checked."
 }
