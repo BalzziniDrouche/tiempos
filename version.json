@@ -1,19 +1,19 @@
 {
-    "app": "Tiempos",
-    "version": "3.14.8",
-    "releaseUrl": "https://github.com/BalzziniDrouche/tiempos/releases/latest",
-    "updatePolicy": "user-confirmed",
-    "androidApkUrl": "https://github.com/BalzziniDrouche/tiempos/releases/download/v3.14.8/Tiempos-Android.apk",
-    "iosInstallUrl": "",
-    "webAppUrl": "https://balzzinidrouche.github.io/tiempos/",
-    "nativeUpdater": true,
-    "dictionaryStats": {
-        "verbs": 571,
-        "vocabularyEntries": 464
-    },
-    "startupExperience": "two-second-gradient-logo-reveal",
-    "nativeSplashVersion": 3,
-    "backNavigation": "native-back-to-menu-with-root-exit",
-    "uiPolish": "inertial-search-stable-navigation-tense-swipes-training",
-    "releaseNotes": "3.14.8: inertial search motion, stable navigation texture, smoother tense swipes and refined practice controls."
+  "app": "Tiempos",
+  "version": "3.14.9",
+  "releaseUrl": "https://github.com/BalzziniDrouche/tiempos/releases/latest",
+  "updatePolicy": "user-confirmed",
+  "androidApkUrl": "https://github.com/BalzziniDrouche/tiempos/releases/download/v3.14.9/Tiempos-Android.apk",
+  "iosInstallUrl": "",
+  "webAppUrl": "https://balzzinidrouche.github.io/tiempos/",
+  "nativeUpdater": true,
+  "dictionaryStats": {
+    "verbs": 571,
+    "vocabularyEntries": 464
+  },
+  "startupExperience": "two-second-gradient-logo-reveal",
+  "nativeSplashVersion": 3,
+  "backNavigation": "native-back-to-menu-with-root-exit",
+  "uiPolish": "compact-tense-tabs-restored-conjugator-responsive-swipes-full-nav-hide",
+  "releaseNotes": "3.14.9: fully hidden main navigation, compact tense tabs, restored conjugation controls and more responsive swipes."
 }
