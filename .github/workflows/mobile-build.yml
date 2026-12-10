@@ -42,6 +42,8 @@ jobs:
           node scripts/check-release-version.mjs
       - name: Check embedded JavaScript syntax
         run: node scripts/check-web-syntax.mjs
+      - name: Check UI interaction regressions
+        run: node scripts/check-ui-interactions.mjs
       - name: Validate Russian-English vocabulary
         run: node scripts/check-vocabulary.mjs
       - name: Check multilingual search morphology
@@ -54,6 +56,7 @@ jobs:
           node --check scripts/bump-version.mjs
           node --check scripts/install-native-updater.mjs
           node --check scripts/configure-android-splash.mjs
+          node --check scripts/check-ui-interactions.mjs
           python3 -m py_compile scripts/configure-android-signing.py
           TEMP_DIR="$(mktemp -d)"
           trap 'rm -rf "$TEMP_DIR"' EXIT

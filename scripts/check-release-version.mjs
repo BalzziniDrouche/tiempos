@@ -21,12 +21,16 @@ const splash = await readFile('assets/splash.svg', 'utf8');
 const splashDark = await readFile('assets/splash-dark.svg', 'utf8');
 const androidSplashScript = await readFile('scripts/configure-android-splash.mjs', 'utf8');
 const splashPlugin = pkg.dependencies?.['@capacitor/splash-screen'] || '';
+const appPlugin = pkg.dependencies?.['@capacitor/app'] || '';
 const assetsPlugin = pkg.devDependencies?.['@capacitor/assets'] || '';
 if (!(splashPlugin.startsWith('^9.') || splashPlugin.startsWith('9.'))) throw new Error('Install @capacitor/splash-screen for Capacitor 9.');
+if (!(appPlugin.startsWith('^9.') || appPlugin.startsWith('9.'))) throw new Error('Install @capacitor/app for Capacitor 9 back-button handling.');
 if (!(assetsPlugin.startsWith('^4.') || assetsPlugin.startsWith('4.'))) throw new Error('Install @capacitor/assets 4+.');
+if (!config.includes('disableBackButtonHandler: false')) throw new Error('Native App back-button handling must remain enabled.');
 for (const token of ['launchShowDuration: 10000','launchAutoHide: true','launchFadeOutDuration: 360',"backgroundColor: '#13203b'","androidSplashResourceName: 'splash'","androidScaleType: 'CENTER_INSIDE'",'showSpinner: false']) {
   if (!config.includes(token)) throw new Error('Missing native splash config: ' + token);
 }
+if (!html.includes("app.addListener('backButton',handleNativeBackButton)") || !html.includes('app.exitApp()') || !html.includes('openMenu();return;')) throw new Error('Native back button must return to the menu and exit only from the root screen.');
 if (!html.includes('splash.hide({fadeOutDuration:360})') || !html.includes("cap.registerPlugin('SplashScreen')") || !html.includes('cap.isNativePlatform()') || !html.includes('setTimeout(startSplash,6500)') || !html.includes('setTimeout(release,2000)') || !html.includes('startupGradientReveal 2000ms') || !html.includes('startupMarkReveal 2000ms') || !html.includes("body.classList.add('startup-animate')") || html.includes('<div class="startup-name">') || !html.includes('prefers-reduced-motion:reduce')) {
   throw new Error('The two-second gradient/logo startup sequence or native-to-web handoff is incomplete.');
 }

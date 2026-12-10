@@ -63,6 +63,7 @@ jobs:
       - name: Validate app source and bilingual vocabulary
         run: |
           node scripts/check-web-syntax.mjs
+          node scripts/check-ui-interactions.mjs
           node scripts/check-vocabulary.mjs
           node scripts/check-search-morphology.mjs
           node scripts/check-verbs.mjs

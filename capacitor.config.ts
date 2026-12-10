@@ -1,4 +1,5 @@
 /// <reference types="@capacitor/splash-screen" />
+/// <reference types="@capacitor/app" />
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
@@ -9,6 +10,9 @@ const config: CapacitorConfig = {
     androidScheme: 'https'
   },
   plugins: {
+    App: {
+      disableBackButtonHandler: false
+    },
     SplashScreen: {
       launchShowDuration: 10000,
       launchAutoHide: true,
