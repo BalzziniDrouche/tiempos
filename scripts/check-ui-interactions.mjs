@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 const [html,pkg,config]=await Promise.all([readFile('index.html','utf8'),readFile('package.json','utf8').then(JSON.parse),readFile('capacitor.config.ts','utf8')]);
 const a=html.indexOf('function practiceSettingsHTML()'),b=html.indexOf('function weakHTML()',a),practice=a>=0&&b>a?html.slice(a,b):'';
 const conjugatorSelectors=(html.match(/<select class="input" id="ccat">/g)||[]).length;
-const conjugatorChangeHandlers=(html.match(/function conjChange\\(t\\)/g)||[]).length;
+const conjugatorChangeHandlers=(html.match(/function conjChange\(t\)/g)||[]).length;
 const checks=[
  [html.includes('function animateSearchCompactFlip(before)')&&html.includes("duration:720,easing:'linear'")&&html.includes('overshootTransform'),'Search compact/expanded FLIP animation is missing.'],
  [html.includes('#tabs.tabs::before')&&html.includes('function updateTenseTabIndicator()'),'Tense tab indicator animation is missing.'],
