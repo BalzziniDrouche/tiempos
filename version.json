@@ -15,5 +15,5 @@
   "nativeSplashVersion": 3,
   "backNavigation": "native-back-to-menu-with-root-exit",
   "uiPolish": "compact-tense-tabs-restored-conjugator-responsive-swipes-full-nav-exit-fade-after-slide",
-  "releaseNotes": "3.14.10: bottom navigation remains visible while sliding fully below the viewport and fades only at the end; fast keyboard/search collapse is preserved; conjugator change handlers are regression-checked."
+  "releaseNotes": "3.14.10: bottom navigation remains visible while sliding fully below the viewport and fades only at the end; fast keyboard/search collapse is preserved; conjugator change handlers and responsive swipe interactions are regression-checked."
 }
